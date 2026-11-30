@@ -19,8 +19,9 @@ public class Game
     private final GameMode m_mode;
     private final int m_playerCount;
     private final boolean m_computerOpponent;
+    private final BotDifficulty m_botDifficulty;
 
-    public Game(int boardSize, int wallsPerPlayer, GameMode mode, int playerCount, boolean computerOpponent)
+    public Game(int boardSize, int wallsPerPlayer, GameMode mode, int playerCount, boolean computerOpponent, BotDifficulty botDifficulty)
     {
         this.m_board = new Board(boardSize);
         this.m_players = new ArrayList<>();
@@ -31,6 +32,7 @@ public class Game
         this.m_mode = mode;
         this.m_playerCount = playerCount;
         this.m_computerOpponent = computerOpponent;
+        this.m_botDifficulty = botDifficulty;
 
         initPlayers(boardSize, wallsPerPlayer);
     }
@@ -47,7 +49,17 @@ public class Game
         Position p2Pos = new Position(middle, 0);
         if (this.m_computerOpponent)
         {
-            this.m_players.add(new BotPlayer("Ordinateur", p2Pos, wallsPerPlayer, boardSize - 1, GoalAxis.GOAL_Y, new ShortestPathBotStrategy()));
+            BotStrategy strategy;
+            if (this.m_botDifficulty == BotDifficulty.EASY)
+            {
+                strategy = new RandomBotStrategy();
+            }
+            else
+            {
+                strategy = new ShortestPathBotStrategy();
+            }
+
+            this.m_players.add(new BotPlayer("Ordinateur", p2Pos, wallsPerPlayer, boardSize - 1, GoalAxis.GOAL_Y, strategy));
         }
         else
         {
@@ -217,6 +229,14 @@ public class Game
         nextTurn();
         notifyBoardUpdated();
         return true;
+    }
+
+    public Player getWinner() {
+        if (this.m_isFinished) {
+            return getCurrentPlayer();
+        } else {
+            return null;
+        }
     }
 
     private boolean checkVictory(Player player)
