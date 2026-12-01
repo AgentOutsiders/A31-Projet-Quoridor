@@ -10,6 +10,7 @@ public abstract class Player
     private int m_moveCount;
     private final int m_goalCoordinate;
     private final GoalAxis m_goalAxis;
+    private final int m_initialWalls;
 
     public Player(String name, Position startPos, int remainingWalls, int goalCoordinate, GoalAxis goalAxis)
     {
@@ -19,6 +20,7 @@ public abstract class Player
         this.m_goalCoordinate = goalCoordinate;
         this.m_goalAxis = goalAxis;
         this.m_moveCount = 0;
+        this.m_initialWalls = remainingWalls;
     }
 
     public String getName()
@@ -80,4 +82,9 @@ public abstract class Player
 
     // Abstract method to know if the player is a computer or a human
     public abstract boolean isBot();
+
+    public int getPlacedWalls()
+    {
+        return this.m_initialWalls - this.m_remainingWalls;
+    }
 }
