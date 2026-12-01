@@ -17,6 +17,9 @@ public class GameController {
     /* The current game, created when the player starts a game */
     private Game m_game;
 
+    /* Time before the computer plays, so the human can see each move, in milliseconds */
+    private static final int BOT_DELAY = 700;
+
     /* To give the window to the controller after its creation */
     public void setWindow(QuoridorWindow quoridorWindow) {
         this.m_quoridorWindow = quoridorWindow;
@@ -66,24 +69,30 @@ public class GameController {
         m_quoridorWindow.showPage(QuoridorWindow.GAME);
     }
 
+    /* Called when the player clicks on a cell: moves the current pawn */
     public void onCellClicked(Position position) {
-        if (m_game == null) {
-            System.out.println("Erreur : aucune partie n'est associée au contrôleur !");
+        /* No game, or the computer is playing: the click is ignored */
+        if (m_game == null || m_game.isBotTurn()) {
             return;
         }
 
         boolean success = m_game.moveCurrentPlayer(position);
-        System.out.println("Déplacement vers " + position + " accepté ? " + success);
+        if (success) {
+            playBotTurnLater();
+        }
     }
 
+    /* Called when the player clicks on a corridor: places a wall */
     public void onWallClicked(Wall wall) {
-        if (m_game == null) {
-            System.out.println("Erreur : aucune partie n'est associée au contrôleur !");
+        /* No game, or the computer is playing: the click is ignored */
+        if (m_game == null || m_game.isBotTurn()) {
             return;
         }
 
         boolean success = m_game.placeWallForCurrentPlayer(wall);
-        System.out.println("Pose du mur " + wall.getPosition() + " (Horizontal ? " + wall.isHorizontal() + ") acceptée ? " + success);
+        if (success) {
+            playBotTurnLater();
+        }
     }
 
     /* Called when the game is over to display the end screen */
@@ -92,4 +101,14 @@ public class GameController {
         this.m_quoridorWindow.showPage(QuoridorWindow.END);
     }
 
+    /* If the computer must play, it plays after a short delay */
+    private void playBotTurnLater() {
+        if (!m_game.isBotTurn()) {
+            return;
+        }
+
+        javax.swing.Timer timer = new javax.swing.Timer(BOT_DELAY, e -> m_game.playBotTurn());
+        timer.setRepeats(false);
+        timer.start();
+    }
 }
