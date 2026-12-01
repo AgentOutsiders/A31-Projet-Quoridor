@@ -10,6 +10,7 @@ import quoridor.view.Theme;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
+import java.util.Objects;
 import javax.swing.*;
 import java.awt.*;
 
@@ -43,11 +44,17 @@ public class BoardPanel extends JPanel {
     /* Color of a wall without owner */
     private static final Color WALL_COLOR = new Color(0x8B, 0x3A, 0x2B);
 
+    /* Transparency of the wall preview: 0 is invisible, 255 is opaque */
+    private static final int PREVIEW_ALPHA = 110;
+
     /* The current game to draw, given when the player starts a game */
     private Game m_game;
 
     /* The controller, to send the clicked cell or wall */
     private GameController m_controller;
+
+    /* The wall under the mouse, or null if the mouse is not on a corridor */
+    private Wall m_hoveredWall;
 
     public BoardPanel(GameController controller) {
         /* We draw the whole background ourselves, with rounded corners */
@@ -55,7 +62,8 @@ public class BoardPanel extends JPanel {
 
         this.m_controller = controller;
 
-        this.addMouseListener(new MouseAdapter() {
+        /* One listener for the clicks and for the moves of the mouse */
+        MouseAdapter mouse = new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
                 /* A click on a cell moves the pawn */
@@ -71,12 +79,33 @@ public class BoardPanel extends JPanel {
                     m_controller.onWallClicked(wall);
                 }
             }
-        });
+
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                /* We redraw only when the wall under the mouse changes */
+                Wall wall = getWallAt(e.getX(), e.getY());
+                if (!Objects.equals(wall, m_hoveredWall)) {
+                    m_hoveredWall = wall;
+                    repaint();
+                }
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                /* The mouse left the board: no more preview */
+                m_hoveredWall = null;
+                repaint();
+            }
+        };
+
+        addMouseListener(mouse);
+        addMouseMotionListener(mouse);
     }
 
     /* To give the game to the board, then draw it */
     public void setGame(Game game) {
         this.m_game = game;
+        this.m_hoveredWall = null;
 
         /* The panel size depends on the grid size (9 or 11), plus the margins on both sides */
         int totalPixels = getGridPixels() + OFFSET * 2;
@@ -110,6 +139,7 @@ public class BoardPanel extends JPanel {
         drawBoard(g2);
         drawCells(g2);
         drawWalls(g2);
+        drawWallPreview(g2);
         drawPawns(g2);
     }
 
@@ -140,11 +170,12 @@ public class BoardPanel extends JPanel {
         }
     }
 
-    /* Walls: one rounded rectangle in the corridor, two cells long, in the color of its owner */
+    /* Placed walls, each one in the color of the player who placed it */
     private void drawWalls(Graphics2D g2) {
         List<Player> players = m_game.getPlayers();
 
         for (Wall wall : m_game.getBoard().getWalls()) {
+            /* Same color as the pawn of the player who placed the wall */
             int ownerIndex = players.indexOf(wall.getOwner());
             if (ownerIndex == -1) {
                 g2.setColor(WALL_COLOR);
@@ -153,30 +184,55 @@ public class BoardPanel extends JPanel {
                 g2.setColor(Theme.getPawnColor(ownerIndex));
             }
 
-            /* Top-left corner of the anchor cell, in pixels */
-            Position pos = wall.getPosition();
-            int cellX = OFFSET + pos.getX() * (CELL + GAP);
-            int cellY = OFFSET + pos.getY() * (CELL + GAP);
-
-            int x, y, width, height;
-
-            if (wall.isHorizontal()) {
-                /* In the corridor under the anchor cell */
-                x = cellX;
-                y = cellY + CELL;
-                width = CELL * 2 + GAP;
-                height = GAP;
-            }
-            else {
-                /* In the corridor on the right of the anchor cell */
-                x = cellX + CELL;
-                y = cellY;
-                width = GAP;
-                height = CELL * 2 + GAP;
-            }
-
-            g2.fillRoundRect(x, y, width, height, WALL_ARC, WALL_ARC);
+            fillWall(g2, wall);
         }
+    }
+
+    /* Preview of the wall under the mouse, in the transparent color of the current player */
+    private void drawWallPreview(Graphics2D g2) {
+        if (m_hoveredWall == null) {
+            return;
+        }
+
+        /* No preview if the current player has no wall left or if the place is taken */
+        Player currentPlayer = m_game.getCurrentPlayer();
+        if (currentPlayer.getRemainingWalls() <= 0 || !m_game.getBoard().canPlaceWall(m_hoveredWall)) {
+            return;
+        }
+
+        /* Color of the current player, with transparency */
+        int playerIndex = m_game.getPlayers().indexOf(currentPlayer);
+        Color color = Theme.getPawnColor(playerIndex);
+        g2.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), PREVIEW_ALPHA));
+
+        fillWall(g2, m_hoveredWall);
+    }
+
+    /* Fills the rectangle of a wall, with the color already set on g2 */
+    private void fillWall(Graphics2D g2, Wall wall) {
+        /* Top-left corner of the anchor cell, in pixels */
+        Position pos = wall.getPosition();
+        int cellX = OFFSET + pos.getX() * (CELL + GAP);
+        int cellY = OFFSET + pos.getY() * (CELL + GAP);
+
+        int x, y, width, height;
+
+        if (wall.isHorizontal()) {
+            /* In the corridor under the anchor cell */
+            x = cellX;
+            y = cellY + CELL;
+            width = CELL * 2 + GAP;
+            height = GAP;
+        }
+        else {
+            /* In the corridor on the right of the anchor cell */
+            x = cellX + CELL;
+            y = cellY;
+            width = GAP;
+            height = CELL * 2 + GAP;
+        }
+
+        g2.fillRoundRect(x, y, width, height, WALL_ARC, WALL_ARC);
     }
 
     /* Pawns: one circle per player, centered in its cell */
