@@ -3,10 +3,7 @@ package quoridor.model;
 import quoridor.model.board.*;
 import quoridor.model.players.*;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Set;
+import java.util.*;
 
 public class Game
 {
@@ -299,5 +296,86 @@ public class Game
     public int getRemainingSteps()
     {
         return this.m_remainingSteps;
+    }
+
+    private void initPacmanMode()
+    {
+        this.m_pacmanLives = 3;
+        this.m_eatenPacGums = 0;
+        this.m_remainingSteps = 2;
+
+        // 1 Pacman + 4 Ghosts on a 9x9 board
+        this.m_players.add(new HumanPlayer("Pacman", new Position(4, 6), PlayerRole.PACMAN));
+        this.m_players.add(new HumanPlayer("Blinky", new Position(1, 1), PlayerRole.GHOST));
+        this.m_players.add(new HumanPlayer("Inky", new Position(7, 1), PlayerRole.GHOST));
+        this.m_players.add(new HumanPlayer("Pinky", new Position(3, 2), PlayerRole.GHOST));
+        this.m_players.add(new HumanPlayer("Clyde", new Position(5, 2), PlayerRole.GHOST));
+
+        // 4 Super Pac-Gums in the corners
+        this.m_board.addPacGum(new Position(0, 0));
+        this.m_board.addPacGum(new Position(8, 0));
+        this.m_board.addPacGum(new Position(0, 8));
+        this.m_board.addPacGum(new Position(8, 8));
+
+        setupFixedPacmanWalls();
+    }
+
+    public void setupFixedPacmanWalls()
+    {
+        this.m_board.getWalls().clear();
+        this.m_board.addWall(new Wall(new Position(1, 1), true));
+        this.m_board.addWall(new Wall(new Position(6, 1), true));
+        this.m_board.addWall(new Wall(new Position(3, 3), false));
+        this.m_board.addWall(new Wall(new Position(5, 3), false));
+        this.m_board.addWall(new Wall(new Position(2, 6), true));
+        this.m_board.addWall(new Wall(new Position(5, 6), true));
+        notifyBoardUpdated();
+    }
+
+    public void setupRandomPacmanWalls()
+    {
+        this.m_board.getWalls().clear();
+        Random random = new Random();
+        int size = this.m_board.getSize();
+        int placed = 0;
+
+        while (placed < 6)
+        {
+            int x = random.nextInt(size - 1);
+            int y = random.nextInt(size - 1);
+            boolean isHorizontal = random.nextBoolean();
+            Wall candidate = new Wall(new Position(x, y), isHorizontal);
+
+            if (this.m_board.canPlaceWall(candidate))
+            {
+                this.m_board.addWall(candidate);
+                placed++;
+            }
+        }
+        notifyBoardUpdated();
+    }
+
+    public boolean togglePacmanPlacementWall(Wall wall)
+    {
+        if (this.m_mode != GameMode.PACMAN || wall == null)
+        {
+            return false;
+        }
+
+        if (this.m_board.getWalls().contains(wall))
+        {
+            this.m_board.removeWall(wall);
+            notifyBoardUpdated();
+            return true;
+        }
+
+        if (this.m_board.getWalls().size() < 6 && this.m_board.canPlaceWall(wall))
+        {
+            this.m_board.addWall(wall);
+            notifyBoardUpdated();
+            return true;
+        }
+
+        return false;
     }
 }
