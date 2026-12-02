@@ -10,34 +10,75 @@ class JPanel
 
 package view {
 
-    ' Main window: holds the screens and switches between them
+    ' Main window: holds the pages and switches between them
     class QuoridorWindow {
         + {static} HOME : String
         + {static} CONFIG : String
         + {static} GAME : String
+        + {static} END : String
+        + {static} SETTINGS : String
         + <<create>> QuoridorWindow(controller : GameController)
         + showPage(name : String)
+        + applyTheme()
         + getConfigPanel() : ConfigPanel
         + getGamePanel() : GamePanel
+        + getEndPanel() : EndPanel
     }
 
-    ' Colors shared by the whole view
+    ' All the colors of one theme, named by their role, and its background picture
+    class Palette {
+        - m_name : String
+        + <<create>> Palette(name : String, page : Color, frame : Color, board : Color, cell : Color, text : Color, textOnButton : Color, accent : Color, accentHover : Color, action : Color, actionHover : Color, unselected : Color, disabled : Color, disabledText : Color, backgroundImage : Image)
+        + getName() : String
+        + getPage() : Color
+        + getFrame() : Color
+        + getBoard() : Color
+        + getCell() : Color
+        + getText() : Color
+        + getTextOnButton() : Color
+        + getAccent() : Color
+        + getAccentHover() : Color
+        + getAction() : Color
+        + getActionHover() : Color
+        + getUnselected() : Color
+        + getDisabled() : Color
+        + getDisabledText() : Color
+        + getBackgroundImage() : Image
+    }
+
+    ' Colors of the pawns, the available themes and the current one
     class Theme {
         + {static} getPawnColor(index : Integer) : Color
+        + {static} getCurrent() : Palette
+        + {static} setCurrent(palette : Palette)
+        + {static} getPalettes() : Palette[*]
+        - {static} loadImage(path : String) : Image
     }
 
     package screens {
 
-        ' Home screen: play and quit buttons
+        ' Home screen: title, play, settings and quit buttons
         class HomePanel {
             + <<create>> HomePanel(controller : GameController)
+            + applyTheme()
             - createButton(buttonName : String) : JButton
             - createLabel(labelName : String) : JLabel
         }
 
-        ' Configuration screen: game mode, grid size, walls, players, opponent
+        ' Settings screen: choice of the theme
+        class SettingsPanel {
+            + <<create>> SettingsPanel(controller : GameController)
+            + applyTheme()
+            - updateColors(button : JToggleButton)
+            - createToggleButton(text : String) : JToggleButton
+            - createButton(text : String) : JButton
+            - createLabel(labelName : String) : JLabel
+        }
+
+        ' Configuration screen: mode, grid, walls, players, opponent and difficulty
         class ConfigPanel {
             + <<create>> ConfigPanel(controller : GameController)
+            + applyTheme()
             - createSection(title : String, row : JPanel) : JPanel
             - createToggleButton(text : String) : JToggleButton
             - createButton(text : String) : JButton
@@ -48,69 +89,153 @@ package view {
             + getGameMode() : GameMode
             + getPlayerCount() : Integer
             + isComputerOpponent() : Boolean
+            + getBotDifficulty() : BotDifficulty
         }
 
-        ' Game screen: shows the board, redrawn after each move
+        ' Game screen: the board in the middle and one player panel in each corner
         class GamePanel {
+            - {static} MARGIN : Integer
+            - {static} CORNER_COLS : Integer[4]
+            - {static} CORNER_ROWS : Integer[4]
+            - {static} CORNER_ANCHORS : Integer[4]
             + <<create>> GamePanel(controller : GameController)
+            + applyTheme()
             + setGame(game : Game)
+            - getCornerConstraints(index : Integer) : GridBagConstraints
             + onBoardUpdated()
             + onGameOver(winnerName : String)
+            - refreshPlayerPanels()
         }
 
-        ' Wall placement screen (to be completed)
-        class PlacementPanel
+        ' End screen: the winner, a summary of each player, play again or go back
+        class EndPanel {
+            - {static} FRAME_THICKNESS : Integer
+            - {static} FRAME_PADDING : Integer
+            - {static} FRAME_ARC : Integer
+            + <<create>> EndPanel(controller : GameController)
+            + applyTheme()
+            - createButton(text : String, main : Boolean) : JButton
+            + showResult(game : Game)
+            - createWoodFrame(content : JComponent) : JPanel
+        }
 
-        ' End of game screen (to be completed)
-        class EndPanel
+        ' Wall placement screen of the Pacman mode (to be completed)
+        class PlacementPanel
     }
 
     package components {
 
-        ' Draws the board and converts the clicks into cells
+        ' A page with the background picture of the current theme
+        class BackgroundPanel {
+            # paintComponent(g : Graphics)
+        }
+
+        ' Draws the board, the help for the current player, and converts the mouse into cells and walls
         class BoardPanel {
             - {static} CELL : Integer
             - {static} GAP : Integer
             - {static} PAWN : Integer
             - {static} FRAME_MARGIN : Integer
             - {static} BOARD_MARGIN : Integer
+            - {static} GOAL_AREA : Integer
             - {static} OFFSET : Integer
             - {static} FRAME_ARC : Integer
             - {static} BOARD_ARC : Integer
             - {static} CELL_ARC : Integer
+            - {static} WALL_ARC : Integer
+            - {static} PREVIEW_ALPHA : Integer
+            - {static} GOAL_LINE : Integer
+            - {static} GOAL_TEXT : String
+            - {static} ARROW_X : Integer[7]
+            - {static} ARROW_Y : Integer[7]
+            - {static} ARROW_ALPHA : Integer
             + <<create>> BoardPanel(controller : GameController)
             + setGame(game : Game)
             - getGridPixels() : Integer
             # paintComponent(g : Graphics)
+            - drawGoalLine(g2 : Graphics2D)
             - drawFrame(g2 : Graphics2D)
             - drawBoard(g2 : Graphics2D)
             - drawCells(g2 : Graphics2D)
+            - drawWalls(g2 : Graphics2D)
+            - drawWallPreview(g2 : Graphics2D)
+            - fillWall(g2 : Graphics2D, wall : Wall)
+            - drawMoveArrows(g2 : Graphics2D)
             - drawPawns(g2 : Graphics2D)
+            - updateCursor()
             - getCellAt(pixelX : Integer, pixelY : Integer) : Position
+            - getWallAt(pixelX : Integer, pixelY : Integer) : Wall
         }
 
-        ' Shows the information of one player (to be completed)
-        class PlayerInfoPanel
+        ' Shows the information of one player, and highlights the current player
+        class PlayerInfoPanel {
+            - {static} FRAME_THICKNESS : Integer
+            - {static} HIGHLIGHT_THICKNESS : Integer
+            - {static} PADDING : Integer
+            - {static} ARC : Integer
+            - m_active : Boolean
+            + <<create>> PlayerInfoPanel(player : Player, playerColor : Color)
+            + refresh(active : Boolean)
+            # paintComponent(g : Graphics)
+            - drawLayer(g2 : Graphics2D, color : Color, inset : Integer)
+            - createInfoLabel(text : String) : JLabel
+            - createTitleLabel(text : String) : JLabel
+        }
+
+        ' Small circle in the color of a pawn
+        class ColorDot {
+            - {static} DIAMETER : Integer
+            + <<create>> ColorDot(color : Color)
+            # paintComponent(g : Graphics)
+            - drawCircle(g2 : Graphics2D, color : Color, x : Integer, y : Integer, diameter : Integer)
+        }
     }
 }
 
 ' Inheritance from the Swing classes
 QuoridorWindow --|> JFrame
-HomePanel --|> JPanel
-ConfigPanel --|> JPanel
-GamePanel --|> JPanel
+BackgroundPanel --|> JPanel
 BoardPanel --|> JPanel
 PlayerInfoPanel --|> JPanel
+ColorDot --|> JPanel
 PlacementPanel --|> JPanel
-EndPanel --|> JPanel
 
-' Window and its screens
+' The pages with a background picture
+HomePanel --|> BackgroundPanel
+SettingsPanel --|> BackgroundPanel
+ConfigPanel --|> BackgroundPanel
+GamePanel --|> BackgroundPanel
+EndPanel --|> BackgroundPanel
+
+' Window and its pages
 QuoridorWindow "1" *--> "1\n -m_homePanel" HomePanel : contains >
+QuoridorWindow "1" *--> "1\n -m_settingsPanel" SettingsPanel : contains >
 QuoridorWindow "1" *--> "1\n -m_configPanel" ConfigPanel : contains >
 QuoridorWindow "1" *--> "1\n -m_gamePanel" GamePanel : contains >
+QuoridorWindow "1" *--> "1\n -m_endPanel" EndPanel : contains >
 
-' Screens and their components
+' Pages and their components
 GamePanel "1" *--> "1\n -m_boardPanel" BoardPanel : contains >
-BoardPanel .> Theme : <<use>>
+GamePanel "1" *--> "*\n -m_playerInfoPanels" PlayerInfoPanel : contains >
+EndPanel ..> PlayerInfoPanel : <<create>>
+PlayerInfoPanel ..> ColorDot : <<create>>
+
+' Themes
+Theme "1" --> "1\n +{static} WOOD" Palette
+Theme "1" --> "1\n +{static} RETRO_NIGHT" Palette
+Theme "1" --> "*\n -{static} PALETTES" Palette
+Theme "1" --> "1\n -{static} m_current" Palette
+
+' Every page and component takes its colors from the current theme
+QuoridorWindow ..> Theme : <<use>>
+HomePanel ..> Theme : <<use>>
+SettingsPanel ..> Theme : <<use>>
+ConfigPanel ..> Theme : <<use>>
+GamePanel ..> Theme : <<use>>
+EndPanel ..> Theme : <<use>>
+BackgroundPanel ..> Theme : <<use>>
+BoardPanel ..> Theme : <<use>>
+PlayerInfoPanel ..> Theme : <<use>>
+ColorDot ..> Theme : <<use>>
 
 @enduml
