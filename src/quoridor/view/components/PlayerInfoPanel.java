@@ -27,6 +27,7 @@ public class PlayerInfoPanel extends JPanel {
 
     private JLabel m_playerName;
     private JLabel m_remainingWalls;
+    private JLabel m_placedWalls;
     private JLabel m_numberOfMoves;
     private Color m_playerColor;
     private Player m_player;
@@ -51,6 +52,7 @@ public class PlayerInfoPanel extends JPanel {
         m_playerName = createTitleLabel(player.getName());
         m_remainingWalls = createInfoLabel("");
         m_numberOfMoves = createInfoLabel("");
+        m_placedWalls = createInfoLabel("");
 
         /* Name and pawn color side by side */
         JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
@@ -58,9 +60,10 @@ public class PlayerInfoPanel extends JPanel {
         header.add(m_playerName);
         header.add(new ColorDot(m_playerColor));
 
-        JPanel infoContainer = new JPanel(new GridLayout(2, 1));
+        JPanel infoContainer = new JPanel(new GridLayout(3, 1));
         infoContainer.setOpaque(false);
         infoContainer.add(m_remainingWalls);
+        infoContainer.add(m_placedWalls);
         infoContainer.add(m_numberOfMoves);
 
         add(header, BorderLayout.NORTH);
@@ -72,6 +75,7 @@ public class PlayerInfoPanel extends JPanel {
     /* Updates the numbers and shows if it is the turn of this player */
     public void refresh(boolean active) {
         m_remainingWalls.setText("Murs restants : " + m_player.getRemainingWalls());
+        m_placedWalls.setText("Murs posés : " + m_player.getPlacedWalls());
         m_numberOfMoves.setText("Déplacements : " + m_player.getMoveCount());
 
         m_active = active;

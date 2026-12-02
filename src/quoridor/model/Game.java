@@ -256,6 +256,21 @@ public class Game
         }
     }
 
+    /* True when the game is running and the current player is the computer */
+    public boolean isBotTurn()
+    {
+        return !this.m_isFinished && getCurrentPlayer().isBot();
+    }
+
+    /* Plays the turn of the computer, called by the controller after a short delay */
+    public void playBotTurn()
+    {
+        if (isBotTurn())
+        {
+            ((BotPlayer) getCurrentPlayer()).computeNextTurn(this);
+        }
+    }
+
     private boolean checkVictory(Player player)
     {
         return player.hasReachedGoal();
@@ -264,12 +279,6 @@ public class Game
     private void nextTurn()
     {
         this.m_currentPlayerIndex = (this.m_currentPlayerIndex + 1) % this.m_players.size();
-
-        Player nextPlayer = getCurrentPlayer();
-        if (!this.m_isFinished && nextPlayer.isBot())
-        {
-            ((BotPlayer) nextPlayer).computeNextTurn(this);
-        }
     }
 
     public GameMode getMode()

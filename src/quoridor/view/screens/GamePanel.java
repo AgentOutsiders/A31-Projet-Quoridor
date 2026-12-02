@@ -117,8 +117,9 @@ public class GamePanel extends JPanel implements GameObserver {
     /* Called by the model when a player reaches the opposite side */
     @Override
     public void onGameOver(String winnerName) {
-        System.out.println("Winner: " + winnerName);
+        this.m_controller.endGame();
     }
+
 
     private void refreshPlayerPanels() {
         List<Player> players = m_game.getPlayers();

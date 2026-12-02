@@ -2,6 +2,7 @@ package quoridor.view;
 
 import quoridor.controller.GameController;
 import quoridor.view.screens.ConfigPanel;
+import quoridor.view.screens.EndPanel;
 import quoridor.view.screens.GamePanel;
 import quoridor.view.screens.HomePanel;
 
@@ -14,6 +15,7 @@ public class QuoridorWindow extends JFrame {
     public static final String HOME = "Home";
     public static final String CONFIG = "Config";
     public static final String GAME = "Game";
+    public static final String END = "End";
 
     /* The layout that shows only one page at a time */
     private CardLayout m_cardLayout;
@@ -23,6 +25,7 @@ public class QuoridorWindow extends JFrame {
     private HomePanel m_homePanel;
     private ConfigPanel m_configPanel;
     private GamePanel m_gamePanel;
+    private EndPanel m_endPanel;
 
     public QuoridorWindow(GameController controller) {
         /* For the title */
@@ -48,11 +51,13 @@ public class QuoridorWindow extends JFrame {
         m_homePanel = new HomePanel(controller);
         m_configPanel = new ConfigPanel(controller);
         m_gamePanel = new GamePanel(controller);
+        m_endPanel = new EndPanel(controller);
 
         /* We add each page with its name */
         m_container.add(m_homePanel, HOME);
         m_container.add(m_configPanel, CONFIG);
         m_container.add(m_gamePanel, GAME);
+        m_container.add(m_endPanel, END);
 
         /* We show the home page first */
         showPage(HOME);
@@ -66,6 +71,7 @@ public class QuoridorWindow extends JFrame {
         m_cardLayout.show(m_container, name);
     }
 
+    /* To give the config page to the controller */
     public ConfigPanel getConfigPanel() {
         return this.m_configPanel;
     }
@@ -74,4 +80,7 @@ public class QuoridorWindow extends JFrame {
     public GamePanel getGamePanel() {
         return this.m_gamePanel;
     }
+
+    /* To give the end page to the controller */
+    public EndPanel getEndPanel() { return this.m_endPanel; }
 }

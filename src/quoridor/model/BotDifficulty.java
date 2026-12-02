@@ -1,4 +1,8 @@
 package quoridor.model;
 
-public enum BotDifficulty {
+/* Level of the computer player */
+public enum BotDifficulty
+{
+    EASY,
+    HARD
 }
