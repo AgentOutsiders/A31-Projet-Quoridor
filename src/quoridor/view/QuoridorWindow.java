@@ -5,10 +5,12 @@ import quoridor.view.screens.ConfigPanel;
 import quoridor.view.screens.EndPanel;
 import quoridor.view.screens.GamePanel;
 import quoridor.view.screens.HomePanel;
+import quoridor.view.screens.SettingsPanel;
 
 import javax.swing.*;
 import java.awt.*;
 
+/* The main window: it shows one page at a time */
 public class QuoridorWindow extends JFrame {
 
     /* Names of the pages */
@@ -16,23 +18,27 @@ public class QuoridorWindow extends JFrame {
     public static final String CONFIG = "Config";
     public static final String GAME = "Game";
     public static final String END = "End";
+    public static final String SETTINGS = "Settings";
 
     /* The layout that shows only one page at a time */
     private CardLayout m_cardLayout;
 
     /* The panel that holds all the pages */
     private JPanel m_container;
+
+    /* The pages */
     private HomePanel m_homePanel;
     private ConfigPanel m_configPanel;
     private GamePanel m_gamePanel;
     private EndPanel m_endPanel;
+    private SettingsPanel m_settingsPanel;
 
     public QuoridorWindow(GameController controller) {
         /* For the title */
         setTitle("Quoridor");
 
         /* For the size of the window */
-        setSize(1100, 880);
+        setSize(1280, 900);
 
         /* To close the program */
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -52,12 +58,14 @@ public class QuoridorWindow extends JFrame {
         m_configPanel = new ConfigPanel(controller);
         m_gamePanel = new GamePanel(controller);
         m_endPanel = new EndPanel(controller);
+        m_settingsPanel = new SettingsPanel(controller);
 
         /* We add each page with its name */
         m_container.add(m_homePanel, HOME);
         m_container.add(m_configPanel, CONFIG);
         m_container.add(m_gamePanel, GAME);
         m_container.add(m_endPanel, END);
+        m_container.add(m_settingsPanel, SETTINGS);
 
         /* We show the home page first */
         showPage(HOME);
@@ -71,6 +79,15 @@ public class QuoridorWindow extends JFrame {
         m_cardLayout.show(m_container, name);
     }
 
+    /* Applies the current theme to all the pages */
+    public void applyTheme() {
+        m_homePanel.applyTheme();
+        m_configPanel.applyTheme();
+        m_gamePanel.applyTheme();
+        m_endPanel.applyTheme();
+        m_settingsPanel.applyTheme();
+    }
+
     /* To give the config page to the controller */
     public ConfigPanel getConfigPanel() {
         return this.m_configPanel;
@@ -82,5 +99,7 @@ public class QuoridorWindow extends JFrame {
     }
 
     /* To give the end page to the controller */
-    public EndPanel getEndPanel() { return this.m_endPanel; }
+    public EndPanel getEndPanel() {
+        return this.m_endPanel;
+    }
 }
