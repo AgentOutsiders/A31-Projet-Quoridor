@@ -5,6 +5,7 @@ import quoridor.model.Game;
 import quoridor.model.GameObserver;
 import quoridor.model.players.Player;
 import quoridor.view.Theme;
+import quoridor.view.components.BackgroundPanel;
 import quoridor.view.components.BoardPanel;
 import quoridor.view.components.PlayerInfoPanel;
 
@@ -14,10 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /* Game screen: the board in the middle and one player panel in each corner */
-public class GamePanel extends JPanel implements GameObserver {
-
-    /* Color palette of the game screen */
-    private static final Color BACKGROUND = new Color(0xEF, 0xE4, 0xD2);
+public class GamePanel extends BackgroundPanel implements GameObserver {
 
     /* Margin around the player panels */
     private static final int MARGIN = 15;
@@ -25,12 +23,7 @@ public class GamePanel extends JPanel implements GameObserver {
     /* The three arrays that give the corner of each player */
     private static final int[] CORNER_COLS = {0, 2, 0, 2};
     private static final int[] CORNER_ROWS = {0, 0, 1, 1};
-    private static final int[] CORNER_ANCHORS = {
-            GridBagConstraints.NORTHWEST,
-            GridBagConstraints.NORTHEAST,
-            GridBagConstraints.SOUTHWEST,
-            GridBagConstraints.SOUTHEAST
-    };
+    private static final int[] CORNER_ANCHORS = {GridBagConstraints.NORTHWEST, GridBagConstraints.NORTHEAST, GridBagConstraints.SOUTHWEST, GridBagConstraints.SOUTHEAST};
 
     /* The controller, to send the player's clicks */
     private GameController m_controller;
@@ -49,7 +42,7 @@ public class GamePanel extends JPanel implements GameObserver {
         m_playerInfoPanels = new ArrayList<>();
 
         setLayout(new GridBagLayout());
-        setBackground(BACKGROUND);
+        applyTheme();
 
         m_boardPanel = new BoardPanel(m_controller);
 
@@ -61,6 +54,12 @@ public class GamePanel extends JPanel implements GameObserver {
         constraints.weightx = 0;
         constraints.anchor = GridBagConstraints.CENTER;
         add(m_boardPanel, constraints);
+    }
+
+    /* Applies the colors of the current theme to the page */
+    public void applyTheme() {
+        setBackground(Theme.getCurrent().getPage());
+        repaint();
     }
 
     /* To give the game to the page after its creation */
@@ -78,18 +77,17 @@ public class GamePanel extends JPanel implements GameObserver {
 
         /* Create one panel per player and add it in its corner */
         List<Player> players = m_game.getPlayers();
-        for(int i = 0; i < players.size(); i++) {
+        for (int i = 0; i < players.size(); i++) {
             Player player = players.get(i);
             PlayerInfoPanel playerPanel = new PlayerInfoPanel(player, Theme.getPawnColor(i));
             m_playerInfoPanels.add(playerPanel);
-
-            GridBagConstraints constraints = getCornerConstraints(i);
-            add(playerPanel, constraints);
-
+            add(playerPanel, getCornerConstraints(i));
         }
 
-        /* Ask Swing to compute the layout again and redraw */
+        /* The first player is highlighted from the start */
         refreshPlayerPanels();
+
+        /* Ask Swing to compute the layout again and redraw */
         revalidate();
         repaint();
     }
@@ -107,20 +105,20 @@ public class GamePanel extends JPanel implements GameObserver {
         return constraints;
     }
 
-    /* Called by the model after each valid move: we redraw the board */
+    /* Called by the model after each valid move: we redraw the board and the player panels */
     @Override
     public void onBoardUpdated() {
         m_boardPanel.repaint();
         refreshPlayerPanels();
     }
 
-    /* Called by the model when a player reaches the opposite side */
+    /* Called by the model when a player wins: the controller shows the end screen */
     @Override
     public void onGameOver(String winnerName) {
-        this.m_controller.endGame();
+        m_controller.endGame();
     }
 
-
+    /* Updates the numbers of each player panel, and highlights the current player */
     private void refreshPlayerPanels() {
         List<Player> players = m_game.getPlayers();
         Player currentPlayer = m_game.getCurrentPlayer();
@@ -130,5 +128,4 @@ public class GamePanel extends JPanel implements GameObserver {
             m_playerInfoPanels.get(i).refresh(player == currentPlayer);
         }
     }
-
 }
