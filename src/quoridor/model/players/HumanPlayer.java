@@ -9,6 +9,11 @@ public class HumanPlayer extends Player
         super(name, startPos, remainingWalls, goalCoordinate, goalAxis);
     }
 
+    public HumanPlayer(String name, Position startPos, PlayerRole role)
+    {
+        super(name, startPos, role);
+    }
+
     @Override
     public boolean isBot()
     {

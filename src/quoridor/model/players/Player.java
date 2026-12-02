@@ -5,20 +5,67 @@ import quoridor.model.board.Position;
 public abstract class Player
 {
     private final String m_name;
+    private final Position m_startPosition;
     private Position m_position;
     private int m_remainingWalls;
     private int m_moveCount;
     private final int m_goalCoordinate;
     private final GoalAxis m_goalAxis;
+    private final PlayerRole m_role;
+    private boolean m_isEliminated;
 
+    // Constructor for Classic mode
     public Player(String name, Position startPos, int remainingWalls, int goalCoordinate, GoalAxis goalAxis)
     {
         this.m_name = name;
+        this.m_startPosition = startPos;
         this.m_position = startPos;
         this.m_remainingWalls = remainingWalls;
         this.m_goalCoordinate = goalCoordinate;
         this.m_goalAxis = goalAxis;
+        this.m_role = PlayerRole.CLASSIC;
         this.m_moveCount = 0;
+        this.m_isEliminated = false;
+    }
+
+    // Overloaded constructor for Pacman mode (Pacman or Ghost)
+    public Player(String name, Position startPos, PlayerRole role)
+    {
+        this.m_name = name;
+        this.m_startPosition = startPos;
+        this.m_position = startPos;
+        this.m_remainingWalls = 0;
+        this.m_goalCoordinate = -1;
+        this.m_goalAxis = GoalAxis.GOAL_Y;
+        this.m_role = role;
+        this.m_moveCount = 0;
+        this.m_isEliminated = false;
+    }
+
+    public void resetPosition()
+    {
+        this.m_position = this.m_startPosition;
+        this.m_isEliminated = false;
+    }
+
+    public Position getStartPosition()
+    {
+        return this.m_startPosition;
+    }
+
+    public PlayerRole getRole()
+    {
+        return this.m_role;
+    }
+
+    public boolean isEliminated()
+    {
+        return this.m_isEliminated;
+    }
+
+    public void setEliminated(boolean eliminated)
+    {
+        this.m_isEliminated = eliminated;
     }
 
     public String getName()

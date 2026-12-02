@@ -20,6 +20,9 @@ public class Game
     private final int m_playerCount;
     private final boolean m_computerOpponent;
     private final BotDifficulty m_botDifficulty;
+    private int m_pacmanLives;
+    private int m_eatenPacGums;
+    private int m_remainingSteps;
 
     public Game(int boardSize, int wallsPerPlayer, GameMode mode, int playerCount, boolean computerOpponent, BotDifficulty botDifficulty)
     {
@@ -34,7 +37,14 @@ public class Game
         this.m_computerOpponent = computerOpponent;
         this.m_botDifficulty = botDifficulty;
 
-        initPlayers(boardSize, wallsPerPlayer);
+        if (this.m_mode == GameMode.PACMAN)
+        {
+            initPacmanMode();
+        }
+        else
+        {
+            initPlayers(boardSize, wallsPerPlayer);
+        }
     }
 
     private void initPlayers(int boardSize, int wallsPerPlayer)
@@ -127,7 +137,14 @@ public class Game
         this.m_currentPlayerIndex = 0;
         this.m_isFinished = false;
 
-        initPlayers(this.m_board.getSize(), this.m_wallsPerPlayer);
+        if (this.m_mode == GameMode.PACMAN)
+        {
+            initPacmanMode();
+        }
+        else
+        {
+            initPlayers(this.m_board.getSize(), this.m_wallsPerPlayer);
+        }
         notifyBoardUpdated();
     }
 
@@ -253,5 +270,25 @@ public class Game
         {
             ((BotPlayer) nextPlayer).computeNextTurn(this);
         }
+    }
+
+    public GameMode getMode()
+    {
+        return this.m_mode;
+    }
+
+    public int getPacmanLives()
+    {
+        return this.m_pacmanLives;
+    }
+
+    public int getEatenPacGums()
+    {
+        return this.m_eatenPacGums;
+    }
+
+    public int getRemainingSteps()
+    {
+        return this.m_remainingSteps;
     }
 }
