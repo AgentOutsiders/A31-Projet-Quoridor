@@ -154,6 +154,26 @@ public class Game
         }
 
         Player current = getCurrentPlayer();
+
+        if (this.m_mode == GameMode.PACMAN)
+        {
+            Set<Position> blocked = new HashSet<>();
+            if (current.getRole() == PlayerRole.GHOST)
+            {
+                // Ghosts cannot land on other active ghosts or on Pac-Gums
+                for (Player player : this.m_players)
+                {
+                    if (player != current && player.getRole() == PlayerRole.GHOST && !player.isEliminated())
+                    {
+                        blocked.add(player.getPosition());
+                    }
+                }
+                blocked.addAll(this.m_board.getPacGums());
+            }
+            return this.m_board.getPacmanValidSteps(current.getPosition(), blocked);
+        }
+
+        // Classic mode
         Set<Position> occupied = new HashSet<>();
         for (Player player : this.m_players)
         {
@@ -162,7 +182,6 @@ public class Game
                 occupied.add(player.getPosition());
             }
         }
-
         return this.m_board.getValidMoves(current.getPosition(), occupied);
     }
 
@@ -172,6 +191,11 @@ public class Game
         if (this.m_isFinished || target == null)
         {
             return false;
+        }
+
+        if (this.m_mode == GameMode.PACMAN)
+        {
+            return movePacmanMode(target);
         }
 
         Player current = getCurrentPlayer();
@@ -197,10 +221,100 @@ public class Game
         return false;
     }
 
-    // Places a wall for the current player if valid (no overlap & doesn't trap anyone)
+    private boolean movePacmanMode(Position target)
+    {
+        if (!getValidMovesForCurrentPlayer().contains(target))
+        {
+            return false;
+        }
+
+        Player current = getCurrentPlayer();
+        current.setPosition(target);
+        current.incrementMoveCount();
+
+        if (current.getRole() == PlayerRole.PACMAN)
+        {
+            for (Player player : this.m_players)
+            {
+                if (player.getRole() == PlayerRole.GHOST && !player.isEliminated() && player.getPosition().equals(target))
+                {
+                    player.setEliminated(true);
+                }
+            }
+
+            if (this.m_board.removePacGum(target))
+            {
+                this.m_eatenPacGums++;
+                if (this.m_board.getPacGums().isEmpty())
+                {
+                    this.m_isFinished = true;
+                    notifyBoardUpdated();
+                    notifyGameOver(current.getName());
+                    return true;
+                }
+                this.m_remainingSteps = 3;
+            }
+            else
+            {
+                this.m_remainingSteps--;
+            }
+
+            if (this.m_remainingSteps <= 0 || getValidMovesForCurrentPlayer().isEmpty())
+            {
+                nextTurn();
+            }
+        }
+        else if (current.getRole() == PlayerRole.GHOST)
+        {
+            Player pacman = getPacman();
+            if (pacman != null && target.equals(pacman.getPosition()))
+            {
+                this.m_pacmanLives--;
+                if (this.m_pacmanLives <= 0)
+                {
+                    this.m_isFinished = true;
+                    notifyBoardUpdated();
+                    notifyGameOver("Ghosts");
+                    return true;
+                }
+
+                for (Player player : this.m_players)
+                {
+                    player.resetPosition();
+                }
+                this.m_currentPlayerIndex = 0;
+                this.m_remainingSteps = 2;
+                notifyBoardUpdated();
+                return true;
+            }
+
+            this.m_remainingSteps--;
+            if (this.m_remainingSteps <= 0 || getValidMovesForCurrentPlayer().isEmpty())
+            {
+                nextTurn();
+            }
+        }
+
+        notifyBoardUpdated();
+        return true;
+    }
+
+    private Player getPacman()
+    {
+        for (Player player : this.m_players)
+        {
+            if (player.getRole() == PlayerRole.PACMAN)
+            {
+                return player;
+            }
+        }
+        return null;
+    }
+
+    // Places a wall for the current player if valid (no overlap and doesn't trap anyone)
     public boolean placeWallForCurrentPlayer(Wall wall)
     {
-        if (this.m_isFinished)
+        if (this.m_isFinished || this.m_mode == GameMode.PACMAN)
         {
             return false;
         }
@@ -276,6 +390,40 @@ public class Game
     private void nextTurn()
     {
         this.m_currentPlayerIndex = (this.m_currentPlayerIndex + 1) % this.m_players.size();
+
+        if (this.m_mode == GameMode.PACMAN)
+        {
+            // Skip eliminated ghosts
+            while (getCurrentPlayer().isEliminated())
+            {
+                this.m_currentPlayerIndex = (this.m_currentPlayerIndex + 1) % this.m_players.size();
+            }
+
+            Player nextPlayer = getCurrentPlayer();
+            if (nextPlayer.getRole() == PlayerRole.PACMAN)
+            {
+                this.m_remainingSteps = 2;
+            }
+            else
+            {
+                Player pacman = getPacman();
+                if (pacman != null && this.m_board.hasLineOfSight(nextPlayer.getPosition(), pacman.getPosition()))
+                {
+                    this.m_remainingSteps = 2;
+                }
+                else
+                {
+                    this.m_remainingSteps = 1;
+                }
+            }
+            return;
+        }
+
+        Player nextPlayer = getCurrentPlayer();
+        if (!this.m_isFinished && nextPlayer.isBot())
+        {
+            ((BotPlayer) nextPlayer).computeNextTurn(this);
+        }
     }
 
     public GameMode getMode()
