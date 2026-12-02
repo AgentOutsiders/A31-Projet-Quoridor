@@ -1,28 +1,31 @@
 package quoridor.view.screens;
 
 import quoridor.controller.GameController;
+import quoridor.view.Palette;
+import quoridor.view.Theme;
+import quoridor.view.components.BackgroundPanel;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
-public class HomePanel extends JPanel {
+/* Home screen: the title and the main buttons */
+public class HomePanel extends BackgroundPanel {
 
-    /* Color palette of the home screen */
-    private static final Color BACKGROUND = new Color(0xEF, 0xE4, 0xD2);
-    private static final Color TITLE_BACKGROUND = new Color(0x8A, 0x5A, 0x33);
-    private static final Color PRIMARY = new Color(0x8B, 0x3A, 0x2B);
-    private static final Color PRIMARY_HOVER = new Color(0xA2, 0x49, 0x3A);
-    private static final Color TEXT_LIGHT = new Color(0xFB, 0xF6, 0xEE);
+    /* The title and the buttons, kept to change their colors with the theme */
+    private JLabel m_titleLabel;
+    private JButton m_playButton;
+    private JButton m_settingsButton;
+    private JButton m_quitButton;
 
     public HomePanel(GameController controller) {
         setLayout(new GridBagLayout());
-        setBackground(BACKGROUND);
 
-        JLabel titleLabel = createLabel("Quoridor");
-        JButton playButton = createButton("Jouer");
-        JButton quitButton = createButton("Quitter");
+        m_titleLabel = createLabel("Quoridor");
+        m_playButton = createButton("Jouer");
+        m_settingsButton = createButton("Paramètres");
+        m_quitButton = createButton("Quitter");
 
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.gridx = 0;
@@ -30,75 +33,92 @@ public class HomePanel extends JPanel {
         /* The title with a big space below it */
         constraints.gridy = 0;
         constraints.insets = new Insets(0, 0, 40, 0);
-        add(titleLabel, constraints);
+        add(m_titleLabel, constraints);
 
         /* Normal space between the buttons */
         constraints.insets = new Insets(10, 0, 10, 0);
 
         /* The play button */
         constraints.gridy = 1;
-        add(playButton, constraints);
+        add(m_playButton, constraints);
+
+        /* The settings button */
+        constraints.gridy = 2;
+        add(m_settingsButton,constraints);
 
         /* The quit button */
-        constraints.gridy = 2;
-        add(quitButton, constraints);
+        constraints.gridy = 3;
+        add(m_quitButton, constraints);
 
         /* Button actions */
-        playButton.addActionListener(e -> controller.play());
-        quitButton.addActionListener(e -> controller.quit());
+        m_playButton.addActionListener(e -> controller.play());
+        m_settingsButton.addActionListener(e -> controller.openSettings());
+        m_quitButton.addActionListener(e -> controller.quit());
+
+        /* Colors of the current theme */
+        applyTheme();
     }
 
+    /* Applies the colors of the current theme to the page */
+    public void applyTheme() {
+        Palette palette = Theme.getCurrent();
+
+        setBackground(palette.getPage());
+
+        m_titleLabel.setBackground(palette.getFrame());
+        m_titleLabel.setForeground(palette.getTextOnButton());
+
+        m_playButton.setBackground(palette.getAccent());
+        m_playButton.setForeground(palette.getTextOnButton());
+
+        m_settingsButton.setBackground(palette.getAccent());
+        m_settingsButton.setForeground(palette.getTextOnButton());
+
+        m_quitButton.setBackground(palette.getAccent());
+        m_quitButton.setForeground(palette.getTextOnButton());
+
+        repaint();
+    }
+
+    /* Creates a big button with a hover effect, its colors come from the theme */
     private JButton createButton(String buttonName) {
         JButton button = new JButton(buttonName);
-        button.setBackground(PRIMARY);
-        button.setForeground(TEXT_LIGHT);
-
         button.setPreferredSize(new Dimension(220, 60));
-
-        /* To remove the focus line */
-        button.setFocusPainted(false);
-
-        /* To remove the default border */
-        button.setBorderPainted(false);
-
-        /* To show the background */
-        button.setOpaque(true);
         button.setFont(new Font("SansSerif", Font.BOLD, 24));
+
+        /* To remove the default Swing style */
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setOpaque(true);
 
         /* The cursor changes to a hand when you hover over it */
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        /* Hover effect */
+        /* Hover effect: the colors are read when the mouse moves, so they follow the theme */
         button.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
-                button.setBackground(PRIMARY_HOVER);
+                button.setBackground(Theme.getCurrent().getAccentHover());
             }
 
             @Override
             public void mouseExited(MouseEvent e) {
-                button.setBackground(PRIMARY);
+                button.setBackground(Theme.getCurrent().getAccent());
             }
         });
 
-        /* We return the button */
         return button;
     }
 
+    /* Creates the big title of the page */
     private JLabel createLabel(String labelName) {
         JLabel label = new JLabel(labelName);
-
-        label.setBackground(TITLE_BACKGROUND);
-        label.setForeground(TEXT_LIGHT);
         label.setPreferredSize(new Dimension(400, 100));
-
-        /* To show the background */
-        label.setOpaque(true);
-
         label.setHorizontalAlignment(SwingConstants.CENTER);
         label.setFont(new Font("SansSerif", Font.BOLD, 40));
 
-        /* We return the label */
+        /* To show the background */
+        label.setOpaque(true);
         return label;
     }
 }
