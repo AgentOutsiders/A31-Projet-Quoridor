@@ -5,20 +5,23 @@ import quoridor.model.GameMode;
 import quoridor.model.BotDifficulty;
 import quoridor.model.board.Position;
 import quoridor.model.board.Wall;
+import quoridor.view.Palette;
 import quoridor.view.QuoridorWindow;
+import quoridor.view.Theme;
 import quoridor.view.screens.ConfigPanel;
 import quoridor.view.screens.GamePanel;
 
+/* The controller: receives the actions of the player, updates the game and changes the page */
 public class GameController {
+
+    /* Time before the computer plays, so the human can see each move, in milliseconds */
+    private static final int BOT_DELAY = 700;
 
     /* The window, to change the displayed page */
     private QuoridorWindow m_quoridorWindow;
 
     /* The current game, created when the player starts a game */
     private Game m_game;
-
-    /* Time before the computer plays, so the human can see each move, in milliseconds */
-    private static final int BOT_DELAY = 700;
 
     /* To give the window to the controller after its creation */
     public void setWindow(QuoridorWindow quoridorWindow) {
@@ -35,7 +38,18 @@ public class GameController {
         m_quoridorWindow.dispose();
     }
 
-    /* Called when the player clicks on "Retour" in the config screen */
+    /* Called when the player clicks on "Paramètres" */
+    public void openSettings() {
+        m_quoridorWindow.showPage(QuoridorWindow.SETTINGS);
+    }
+
+    /* Called when the player chooses a theme in the settings screen */
+    public void changeTheme(Palette palette) {
+        Theme.setCurrent(palette);
+        m_quoridorWindow.applyTheme();
+    }
+
+    /* Called when the player clicks on "Retour" or "Menu" and goes back to the home screen */
     public void goHome() {
         m_quoridorWindow.showPage(QuoridorWindow.HOME);
     }
@@ -50,13 +64,6 @@ public class GameController {
         int playerCount = configPanel.getPlayerCount();
         boolean computerOpponent = configPanel.isComputerOpponent();
         BotDifficulty botDifficulty = configPanel.getBotDifficulty();
-
-        System.out.println("Mode : " + gameMode);
-        System.out.println("Taille de la grille : " + gridSize);
-        System.out.println("Nombre de murs : " + wallCount);
-        System.out.println("Nombre de joueurs : " + playerCount);
-        System.out.println("Adversaire IA : " + computerOpponent);
-        System.out.println("Difficulté IA : " + botDifficulty);
 
         this.m_game = new Game(gridSize, wallCount, gameMode, playerCount, computerOpponent, botDifficulty);
 
