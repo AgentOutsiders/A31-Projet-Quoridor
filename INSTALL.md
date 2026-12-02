@@ -26,7 +26,6 @@ javac -version
 <p align="justify">
 Aucune bibliothèque externe n'est nécessaire : le jeu utilise uniquement la bibliothèque standard de Java.
 </p>
-<br>
 
 <!-- |-------------------------------------------------------------------------------------------| -->
 <!-- |                                    RÉCUPÉRER LE PROJET                                    | -->
@@ -38,7 +37,6 @@ git clone https://git.unistra.fr/peignier-danree/a31-quoridor.git
 cd a31-quoridor
 git checkout rendu2
 ```
-<br>
 
 <!-- |-------------------------------------------------------------------------------------------| -->
 <!-- |                                   LANCER AVEC INTELLIJ                                    | -->
@@ -52,7 +50,6 @@ Pour lancer le projet avec IntelliJ IDEA, il faut suivre les étapes suivantes :
 <b>Étape n°3 :</b> Vérifier que le projet utilise un JDK 21. Pour cela, on va dans le menu <b>File</b>, puis <b>Project Structure</b>, puis <b>Project</b>, et on regarde le champ <b>SDK</b>.<br>
 <b>Étape n°4 :</b> Ouvrir le fichier <code>src/quoridor/Main.java</code>, puis lancer le programme avec la flèche verte à côté de la méthode <code>main</code>.
 </p>
-<br>
 
 <!-- |-------------------------------------------------------------------------------------------| -->
 <!-- |                                LANCER EN LIGNE DE COMMANDE                                | -->
