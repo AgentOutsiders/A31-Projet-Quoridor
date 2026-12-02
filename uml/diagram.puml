@@ -16,29 +16,44 @@ class Main {
 Main ..> GameController : <<instantiate>>
 Main ..> QuoridorWindow : <<instantiate>>
 
-' Controller -> view: switches the pages and reads the configuration
+' Controller -> view: switches the pages, reads the configuration, shows the result and changes the theme
 GameController "1" o--> "1\n -m_quoridorWindow" QuoridorWindow : controls >
 GameController ..> ConfigPanel : <<use>>
 GameController ..> GamePanel : <<use>>
+GameController ..> EndPanel : <<use>>
+GameController ..> Palette : <<use>>
+GameController ..> Theme : <<use>>
 
 ' Controller -> model: creates the game after the configuration, then plays it
 GameController "1" o--> "0..1\n -m_game" Game : creates >
 GameController ..> GameMode : <<use>>
+GameController ..> BotDifficulty : <<use>>
 GameController ..> Position : <<use>>
 GameController ..> Wall : <<use>>
 
 ' View -> model: the game screen observes the game, the board draws it
 GamePanel ..|> GameObserver
 GamePanel "1" o--> "0..1\n -m_game" Game : displays >
+GamePanel ..> Player : <<use>>
 BoardPanel "1" o--> "0..1\n -m_game" Game : draws >
+BoardPanel "1" --> "0..1\n -m_hoveredCell" Position : under the mouse >
+BoardPanel "1" --> "0..1\n -m_hoveredWall" Wall : under the mouse >
 BoardPanel ..> Position : <<instantiate>>
+BoardPanel ..> Wall : <<instantiate>>
 BoardPanel ..> Player : <<use>>
+BoardPanel ..> GoalAxis : <<use>>
+PlayerInfoPanel "*" --> "1\n -m_player" Player : shows >
+EndPanel ..> Game : <<use>>
+EndPanel ..> Player : <<use>>
 ConfigPanel ..> GameMode : <<use>>
+ConfigPanel ..> BotDifficulty : <<use>>
 
 ' View -> controller: the view sends the user actions to the controller
 QuoridorWindow ..> GameController : <<use>>
 HomePanel ..> GameController : <<call>>
 ConfigPanel ..> GameController : <<call>>
+SettingsPanel ..> GameController : <<call>>
+EndPanel "1" o--> "1\n -m_controller" GameController : notifies >
 GamePanel "1" o--> "1\n -m_controller" GameController : notifies >
 BoardPanel "1" o--> "1\n -m_controller" GameController : notifies >
 
