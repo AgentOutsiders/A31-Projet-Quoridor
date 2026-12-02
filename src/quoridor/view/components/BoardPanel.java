@@ -4,7 +4,9 @@ import quoridor.controller.GameController;
 import quoridor.model.Game;
 import quoridor.model.board.Position;
 import quoridor.model.board.Wall;
+import quoridor.model.players.GoalAxis;
 import quoridor.model.players.Player;
+import quoridor.view.Palette;
 import quoridor.view.Theme;
 
 import java.awt.event.MouseAdapter;
@@ -14,6 +16,7 @@ import java.util.Objects;
 import javax.swing.*;
 import java.awt.*;
 
+/* The board: cells, walls, pawns, and the help for the current player */
 public class BoardPanel extends JPanel {
 
     /* Size of a cell and space between cells, in pixels */
@@ -27,8 +30,11 @@ public class BoardPanel extends JPanel {
     private static final int FRAME_MARGIN = 20;
     private static final int BOARD_MARGIN = 10;
 
-    /* Position of the first cell : the grid is shifted by both margins */
-    private static final int OFFSET = FRAME_MARGIN + BOARD_MARGIN;
+    /* Space around the frame, where the goal of the current player is drawn */
+    private static final int GOAL_AREA = 28;
+
+    /* Position of the first cell : the grid is shifted by the goal area and both margins */
+    private static final int OFFSET = GOAL_AREA + FRAME_MARGIN + BOARD_MARGIN;
 
     /* Roundness of the corners */
     private static final int FRAME_ARC = 30;
@@ -36,22 +42,29 @@ public class BoardPanel extends JPanel {
     private static final int CELL_ARC = 10;
     private static final int WALL_ARC = 6;
 
-    /* Color palette of the board */
-    private static final Color FRAME = new Color(0x8A, 0x5A, 0x33);
-    private static final Color BOARD = new Color(0xA9, 0x71, 0x3F);
-    private static final Color CELL_COLOR = new Color(0xD9, 0xB2, 0x87);
-
-    /* Color of a wall without owner */
-    private static final Color WALL_COLOR = new Color(0x8B, 0x3A, 0x2B);
-
     /* Transparency of the wall preview: 0 is invisible, 255 is opaque */
     private static final int PREVIEW_ALPHA = 110;
+
+    /* Goal line of the current player: thickness, text and font */
+    private static final int GOAL_LINE = 6;
+    private static final String GOAL_TEXT = "Arrivée";
+    private static final Font GOAL_FONT = new Font("SansSerif", Font.BOLD, 14);
+
+    /* Shape of a move arrow pointing up, centered on (0, 0): tip, head, then shaft */
+    private static final int[] ARROW_X = {0, 14, 6, 6, -6, -6, -14};
+    private static final int[] ARROW_Y = {-18, -2, -2, 16, 16, -2, -2};
+
+    /* Transparency of the move arrows: 0 is invisible, 255 is opaque */
+    private static final int ARROW_ALPHA = 150;
 
     /* The current game to draw, given when the player starts a game */
     private Game m_game;
 
     /* The controller, to send the clicked cell or wall */
     private GameController m_controller;
+
+    /* The cell under the mouse, or null if the mouse is not on a cell */
+    private Position m_hoveredCell;
 
     /* The wall under the mouse, or null if the mouse is not on a corridor */
     private Wall m_hoveredWall;
@@ -70,14 +83,17 @@ public class BoardPanel extends JPanel {
                 Position cell = getCellAt(e.getX(), e.getY());
                 if (cell != null) {
                     m_controller.onCellClicked(cell);
-                    return;
+                }
+                else {
+                    /* A click in a corridor places a wall */
+                    Wall wall = getWallAt(e.getX(), e.getY());
+                    if (wall != null) {
+                        m_controller.onWallClicked(wall);
+                    }
                 }
 
-                /* A click in a corridor places a wall */
-                Wall wall = getWallAt(e.getX(), e.getY());
-                if (wall != null) {
-                    m_controller.onWallClicked(wall);
-                }
+                /* The pawn may have moved: the cursor must be computed again */
+                updateCursor();
             }
 
             @Override
@@ -88,12 +104,22 @@ public class BoardPanel extends JPanel {
                     m_hoveredWall = wall;
                     repaint();
                 }
+
+                /* We redraw only when the cell under the mouse changes */
+                Position cell = getCellAt(e.getX(), e.getY());
+                if (!Objects.equals(cell, m_hoveredCell)) {
+                    m_hoveredCell = cell;
+                    updateCursor();
+                    repaint();
+                }
             }
 
             @Override
             public void mouseExited(MouseEvent e) {
                 /* The mouse left the board: no more preview */
                 m_hoveredWall = null;
+                m_hoveredCell = null;
+                updateCursor();
                 repaint();
             }
         };
@@ -105,11 +131,15 @@ public class BoardPanel extends JPanel {
     /* To give the game to the board, then draw it */
     public void setGame(Game game) {
         this.m_game = game;
+        this.m_hoveredCell = null;
         this.m_hoveredWall = null;
 
         /* The panel size depends on the grid size (9 or 11), plus the margins on both sides */
         int totalPixels = getGridPixels() + OFFSET * 2;
         setPreferredSize(new Dimension(totalPixels, totalPixels));
+
+        /* The board must never be squeezed: its minimum size is its real size */
+        setMinimumSize(new Dimension(totalPixels, totalPixels));
 
         /* The layout must take the new size into account, then we redraw */
         revalidate();
@@ -135,32 +165,107 @@ public class BoardPanel extends JPanel {
         Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
+        /* From the outside to the inside, then from the bottom to the top */
+        drawGoalLine(g2);
         drawFrame(g2);
         drawBoard(g2);
         drawCells(g2);
         drawWalls(g2);
         drawWallPreview(g2);
+        drawMoveArrows(g2);
         drawPawns(g2);
     }
 
-    /* Outer wooden frame: fills the whole panel */
+    /* Line in two parts with the word "Arrivée" in the middle, outside the frame, along the edge that the current player must reach */
+    private void drawGoalLine(Graphics2D g2) {
+        Palette palette = Theme.getCurrent();
+
+        /* The current player and its color */
+        Player currentPlayer = m_game.getCurrentPlayer();
+        Color color = Theme.getPawnColor(m_game.getPlayers().indexOf(currentPlayer));
+
+        /* Its goal: a row (top or bottom) or a column (left or right), at the start or at the end */
+        boolean horizontal = currentPlayer.getGoalAxis() == GoalAxis.GOAL_Y;
+        boolean atStart = currentPlayer.getGoalCoordinate() == 0;
+
+        /* Position of the line: in the middle of the goal area, on the side of the goal */
+        int gridPixels = getGridPixels();
+        int center = getWidth() / 2;
+        int shift = center - GOAL_AREA / 2;
+
+        int side;
+        if (atStart) {
+            side = center - shift;
+        }
+        else {
+            side = center + shift;
+        }
+
+        int centerX;
+        int centerY;
+        if (horizontal) {
+            centerX = center;
+            centerY = side;
+        }
+        else {
+            centerX = side;
+            centerY = center;
+        }
+
+        /* For the left and right edges, we turn the drawing a quarter turn */
+        Graphics2D g = (Graphics2D) g2.create();
+        if (!horizontal) {
+            if (atStart) {
+                g.rotate(-Math.PI / 2, centerX, centerY);
+            }
+            else {
+                g.rotate(Math.PI / 2, centerX, centerY);
+            }
+        }
+
+        /* Size of the word, and of the gap left for it in the middle of the line */
+        g.setFont(GOAL_FONT);
+        FontMetrics metrics = g.getFontMetrics();
+        int textWidth = metrics.stringWidth(GOAL_TEXT);
+        int padding = 8;
+        int gap = textWidth + 2 * padding;
+
+        /* The line, as long as the grid, in two parts on each side of the word */
+        int start = centerX - gridPixels / 2;
+        int end = centerX + gridPixels / 2;
+        int partLength = (end - start - gap) / 2;
+
+        g.setColor(color);
+        g.fillRoundRect(start, centerY - GOAL_LINE / 2, partLength, GOAL_LINE, GOAL_LINE, GOAL_LINE);
+        g.fillRoundRect(end - partLength, centerY - GOAL_LINE / 2, partLength, GOAL_LINE, GOAL_LINE, GOAL_LINE);
+
+        /* The word in the gap, with nothing behind it */
+        g.setColor(palette.getText());
+        g.drawString(GOAL_TEXT, centerX - textWidth / 2, centerY + (metrics.getAscent() - metrics.getDescent()) / 2);
+
+        g.dispose();
+    }
+
+    /* Outer frame: fills the panel, except the goal area around it */
     private void drawFrame(Graphics2D g2) {
-        g2.setColor(FRAME);
-        g2.fillRoundRect(0, 0, getWidth(), getHeight(), FRAME_ARC, FRAME_ARC);
+        g2.setColor(Theme.getCurrent().getFrame());
+        g2.fillRoundRect(GOAL_AREA, GOAL_AREA, getWidth() - 2 * GOAL_AREA, getHeight() - 2 * GOAL_AREA,
+                FRAME_ARC, FRAME_ARC);
     }
 
     /* Inner board: inside the frame, around the cells */
     private void drawBoard(Graphics2D g2) {
         int boardSize = getGridPixels() + BOARD_MARGIN * 2;
-        g2.setColor(BOARD);
-        g2.fillRoundRect(FRAME_MARGIN, FRAME_MARGIN, boardSize, boardSize, BOARD_ARC, BOARD_ARC);
+        int start = GOAL_AREA + FRAME_MARGIN;
+        g2.setColor(Theme.getCurrent().getBoard());
+        g2.fillRoundRect(start, start, boardSize, boardSize, BOARD_ARC, BOARD_ARC);
     }
 
     /* Cells: one loop for the columns, one for the rows, shifted by the margins */
     private void drawCells(Graphics2D g2) {
         int size = m_game.getBoard().getSize();
 
-        g2.setColor(CELL_COLOR);
+        g2.setColor(Theme.getCurrent().getCell());
         for (int column = 0; column < size; column++) {
             for (int row = 0; row < size; row++) {
                 int x = OFFSET + column * (CELL + GAP);
@@ -175,10 +280,10 @@ public class BoardPanel extends JPanel {
         List<Player> players = m_game.getPlayers();
 
         for (Wall wall : m_game.getBoard().getWalls()) {
-            /* Same color as the pawn of the player who placed the wall */
+            /* Same color as the pawn of the player who placed the wall, accent color if no owner */
             int ownerIndex = players.indexOf(wall.getOwner());
             if (ownerIndex == -1) {
-                g2.setColor(WALL_COLOR);
+                g2.setColor(Theme.getCurrent().getAccent());
             }
             else {
                 g2.setColor(Theme.getPawnColor(ownerIndex));
@@ -235,6 +340,56 @@ public class BoardPanel extends JPanel {
         g2.fillRoundRect(x, y, width, height, WALL_ARC, WALL_ARC);
     }
 
+    /* One arrow in each cell where the current player can go, pointing away from its pawn */
+    private void drawMoveArrows(Graphics2D g2) {
+        /* No arrows while the computer is playing */
+        if (m_game.isBotTurn()) {
+            return;
+        }
+
+        /* Color of the current player: transparent inside, darker outline */
+        Player currentPlayer = m_game.getCurrentPlayer();
+        Color color = Theme.getPawnColor(m_game.getPlayers().indexOf(currentPlayer));
+        Color fill = new Color(color.getRed(), color.getGreen(), color.getBlue(), ARROW_ALPHA);
+        Color outline = color.darker();
+
+        Position from = currentPlayer.getPosition();
+
+        for (Position target : m_game.getValidMovesForCurrentPlayer()) {
+            /* Direction from the pawn to the target cell */
+            int dx = target.getX() - from.getX();
+            int dy = target.getY() - from.getY();
+
+            /* The arrow points up, so we turn it towards the target */
+            double angle = Math.atan2(dy, dx) + Math.PI / 2;
+
+            /* Center of the target cell, in pixels */
+            int centerX = OFFSET + target.getX() * (CELL + GAP) + CELL / 2;
+            int centerY = OFFSET + target.getY() * (CELL + GAP) + CELL / 2;
+
+            /* Move and turn a copy of g2, then draw the arrow at (0, 0) */
+            Graphics2D g = (Graphics2D) g2.create();
+            g.translate(centerX, centerY);
+            g.rotate(angle);
+
+            /* The arrow under the mouse is opaque, to show that the cell can be clicked */
+            if (target.equals(m_hoveredCell)) {
+                g.setColor(color);
+            }
+            else {
+                g.setColor(fill);
+            }
+            g.fillPolygon(ARROW_X, ARROW_Y, ARROW_X.length);
+
+            /* Darker outline around the arrow */
+            g.setColor(outline);
+            g.setStroke(new BasicStroke(2f));
+            g.drawPolygon(ARROW_X, ARROW_Y, ARROW_X.length);
+
+            g.dispose();
+        }
+    }
+
     /* Pawns: one circle per player, centered in its cell */
     private void drawPawns(Graphics2D g2) {
         List<Player> players = m_game.getPlayers();
@@ -254,6 +409,21 @@ public class BoardPanel extends JPanel {
             /* Each player has its own color */
             g2.setColor(Theme.getPawnColor(i));
             g2.fillOval(cellX + shift, cellY + shift, PAWN, PAWN);
+        }
+    }
+
+    /* Hand cursor when the mouse is on a cell where the current player can go */
+    private void updateCursor() {
+        boolean canGo = m_game != null
+                && !m_game.isBotTurn()
+                && m_hoveredCell != null
+                && m_game.getValidMovesForCurrentPlayer().contains(m_hoveredCell);
+
+        if (canGo) {
+            setCursor(new Cursor(Cursor.HAND_CURSOR));
+        }
+        else {
+            setCursor(Cursor.getDefaultCursor());
         }
     }
 
@@ -336,7 +506,12 @@ public class BoardPanel extends JPanel {
             /* Under the row, and towards the closest intersection */
             isHorizontal = true;
             wy = row;
-            wx = (insideX < CELL / 2) ? column - 1 : column;
+            if (insideX < CELL / 2) {
+                wx = column - 1;
+            }
+            else {
+                wx = column;
+            }
         }
         else {
             /* Corridor after the last column, or point in the margin at the bottom */
@@ -347,7 +522,12 @@ public class BoardPanel extends JPanel {
             /* On the right of the column, and towards the closest intersection */
             isHorizontal = false;
             wx = column;
-            wy = (insideY < CELL / 2) ? row - 1 : row;
+            if (insideY < CELL / 2) {
+                wy = row - 1;
+            }
+            else {
+                wy = row;
+            }
         }
 
         /* Near the edge of the board, the wall is moved back inside */
