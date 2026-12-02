@@ -45,10 +45,10 @@ public class Game
         Position p1Pos = new Position(middle, boardSize - 1);
         this.m_players.add(new HumanPlayer("Joueur 1", p1Pos, wallsPerPlayer, 0, GoalAxis.GOAL_Y));
 
-
         Position p2Pos = new Position(middle, 0);
         if (this.m_computerOpponent)
         {
+            /* Random moves when easy, shortest path when hard */
             BotStrategy strategy;
             if (this.m_botDifficulty == BotDifficulty.EASY)
             {
@@ -204,7 +204,7 @@ public class Game
         }
 
         /* The current player becomes the owner of the wall */
-        Wall ownedWall = new Wall(wall.getPosition(), wall.isHorizontal(), getCurrentPlayer());
+        Wall ownedWall = new Wall(wall.getPosition(), wall.isHorizontal(), current);
         this.m_board.addWall(ownedWall);
 
         boolean pathExistsForAll = true;
@@ -231,12 +231,14 @@ public class Game
         return true;
     }
 
-    public Player getWinner() {
-        if (this.m_isFinished) {
+    /* The player who won, or null if the game is not finished */
+    public Player getWinner()
+    {
+        if (this.m_isFinished)
+        {
             return getCurrentPlayer();
-        } else {
-            return null;
         }
+        return null;
     }
 
     /* True when the game is running and the current player is the computer */
