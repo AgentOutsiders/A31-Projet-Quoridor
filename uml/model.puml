@@ -12,6 +12,12 @@ package model {
         PACMAN
     }
 
+    ' Level of the computer player, chosen in the configuration screen
+    enum BotDifficulty <<enumerate>> {
+        EASY
+        HARD
+    }
+
     ' Observer pattern: the view is notified when the game changes
     interface GameObserver <<interface>> {
         + {abstract} onBoardUpdated()
@@ -25,9 +31,7 @@ package model {
         - m_wallsPerPlayer : Integer
         - m_playerCount : Integer
         - m_computerOpponent : Boolean
-        - m_pacmanLives : Integer
-        - m_eatenPacGums : Integer
-        + <<create>> Game(boardSize : Integer, wallsPerPlayer : Integer, mode : GameMode, playerCount : Integer, computerOpponent : Boolean)
+        + <<create>> Game(boardSize : Integer, wallsPerPlayer : Integer, mode : GameMode, playerCount : Integer, computerOpponent : Boolean, botDifficulty : BotDifficulty)
         - initPlayers(boardSize : Integer, wallsPerPlayer : Integer)
         + addObserver(observer : GameObserver)
         + notifyBoardUpdated()
@@ -36,11 +40,15 @@ package model {
         + getBoard() : Board
         + getPlayers() : Player[*]
         + isFinished() : Boolean
+        + resetGame()
+        + getValidMovesForCurrentPlayer() : Position[*]
         + moveCurrentPlayer(target : Position) : Boolean
         + placeWallForCurrentPlayer(wall : Wall) : Boolean
+        + getWinner() : Player
+        + isBotTurn() : Boolean
+        + playBotTurn()
         - checkVictory(player : Player) : Boolean
         - nextTurn()
-        + resetGame()
     }
 
     package board {
@@ -58,12 +66,14 @@ package model {
             + toString() : String
         }
 
-        ' Wall of length 2 anchored at a position, horizontal or vertical
+        ' Wall of length 2 anchored at a position, horizontal or vertical, with the player who placed it
         class Wall {
             - m_isHorizontal : Boolean
             + <<create>> Wall(position : Position, isHorizontal : Boolean)
+            + <<create>> Wall(position : Position, isHorizontal : Boolean, owner : Player)
             + getPosition() : Position
             + isHorizontal() : Boolean
+            + getOwner() : Player
             + blocksPassage(from : Position, to : Position) : Boolean
             + overlapsWith(other : Wall) : Boolean
             + equals(obj : Object) : Boolean
@@ -75,6 +85,7 @@ package model {
             - m_size : Integer
             + <<create>> Board(size : Integer)
             + getSize() : Integer
+            + clear()
             + isInside(pos : Position) : Boolean
             + getWalls() : Wall[*]
             + addWall(wall : Wall)
@@ -82,6 +93,7 @@ package model {
             + canPlaceWall(newWall : Wall) : Boolean
             + canPass(from : Position, to : Position) : Boolean
             + getAccessibleNeighbors(current : Position) : Position[*]
+            + getValidMoves(current : Position, occupiedPositions : Position[*]) : Position[*]
             + getShortestPath(start : Position, goalCoordinate : Integer, goalAxis : GoalAxis) : Position[*]
             + getShortestPath(start : Position, exactTarget : Position) : Position[*]
             - findShortestPath(start : Position, goalCondition : Predicate) : Position[*]
@@ -100,6 +112,7 @@ package model {
         abstract class Player <<abstract>> {
             - m_name : String
             - m_remainingWalls : Integer
+            - m_initialWalls : Integer
             - m_moveCount : Integer
             - m_goalCoordinate : Integer
             + <<create>> Player(name : String, startPos : Position, remainingWalls : Integer, goalCoordinate : Integer, goalAxis : GoalAxis)
@@ -107,6 +120,7 @@ package model {
             + getPosition() : Position
             + setPosition(position : Position)
             + getRemainingWalls() : Integer
+            + getPlacedWalls() : Integer
             + decrementWalls()
             + getMoveCount() : Integer
             + incrementMoveCount()
@@ -148,10 +162,15 @@ package model {
     Game "1" *--> "1\n -m_board" Board : manages >
     Game "1" *--> "2..4\n -m_players" Player : includes >
     Game "1" *--> "1\n -m_mode" GameMode : has >
+    Game "1" *--> "1\n -m_botDifficulty" BotDifficulty : has >
     Game "1" o--> "*\n -m_observers" GameObserver : notifies >
     Game ..> HumanPlayer : <<instantiate>>
+    Game ..> BotPlayer : <<instantiate>>
+    Game ..> RandomBotStrategy : <<instantiate>>
+    Game ..> ShortestPathBotStrategy : <<instantiate>>
 
     Wall "1" *--> "1\n -m_position" Position : is anchored at >
+    Wall "*" --> "0..1\n -m_owner" Player : placed by >
     Board "1" *--> "*\n -m_walls" Wall : contains >
     Board "1" *--> "*\n -m_pacGums" Position : contains >
     Board ..> Player : <<use>>
