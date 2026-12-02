@@ -1,17 +1,14 @@
 package quoridor.view.components;
 
 import quoridor.model.players.Player;
+import quoridor.view.Palette;
+import quoridor.view.Theme;
 
 import javax.swing.*;
 import java.awt.*;
 
-/* Shows one player's information in a rounded wood frame */
+/* Shows one player's information in a rounded frame, with the colors of the current theme */
 public class PlayerInfoPanel extends JPanel {
-
-    /* Colors of the panel, taken from the wood palette */
-    private static final Color BACKGROUND = new Color(0xD9B287);
-    private static final Color FRAME_COLOR = new Color(0x8A5A33);
-    private static final Color TEXT_COLOR = new Color(0x3B2A1A);
 
     /* Fonts of the title and of the information lines */
     private static final Font TITLE_FONT = new Font("SansSerif", Font.BOLD, 28);
@@ -25,11 +22,16 @@ public class PlayerInfoPanel extends JPanel {
     /* Size of the rounded corners */
     private static final int ARC = 24;
 
+    /* The name of the player and the lines of information */
     private JLabel m_playerName;
     private JLabel m_remainingWalls;
     private JLabel m_placedWalls;
     private JLabel m_numberOfMoves;
+
+    /* The color of the pawn, for the dot and the highlight */
     private Color m_playerColor;
+
+    /* The player shown by this panel */
     private Player m_player;
 
     /* True when it is the turn of this player */
@@ -51,8 +53,8 @@ public class PlayerInfoPanel extends JPanel {
         /* The texts of the information lines are written by refresh */
         m_playerName = createTitleLabel(player.getName());
         m_remainingWalls = createInfoLabel("");
-        m_numberOfMoves = createInfoLabel("");
         m_placedWalls = createInfoLabel("");
+        m_numberOfMoves = createInfoLabel("");
 
         /* Name and pawn color side by side */
         JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
@@ -60,6 +62,7 @@ public class PlayerInfoPanel extends JPanel {
         header.add(m_playerName);
         header.add(new ColorDot(m_playerColor));
 
+        /* The three lines of information, one under the other */
         JPanel infoContainer = new JPanel(new GridLayout(3, 1));
         infoContainer.setOpaque(false);
         infoContainer.add(m_remainingWalls);
@@ -88,13 +91,22 @@ public class PlayerInfoPanel extends JPanel {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
+        /* The colors are read at each drawing, so they follow the theme */
+        Palette palette = Theme.getCurrent();
+
         /* The highlight has the background color when it is not the turn of this player */
-        Color highlightColor = m_active ? m_playerColor : BACKGROUND;
+        Color highlightColor;
+        if (m_active) {
+            highlightColor = m_playerColor;
+        }
+        else {
+            highlightColor = palette.getCell();
+        }
 
         /* Three rounded rectangles, from the outside to the inside */
-        drawLayer(g2, FRAME_COLOR, 0);
+        drawLayer(g2, palette.getFrame(), 0);
         drawLayer(g2, highlightColor, FRAME_THICKNESS);
-        drawLayer(g2, BACKGROUND, FRAME_THICKNESS + HIGHLIGHT_THICKNESS);
+        drawLayer(g2, palette.getCell(), FRAME_THICKNESS + HIGHLIGHT_THICKNESS);
 
         g2.dispose();
     }
@@ -106,15 +118,17 @@ public class PlayerInfoPanel extends JPanel {
         g2.fillRoundRect(inset, inset, getWidth() - 2 * inset, getHeight() - 2 * inset, arc, arc);
     }
 
+    /* Creates a line of information and the colors are read once because the panels are created again at each game */
     private JLabel createInfoLabel(String text) {
         JLabel label = new JLabel(text);
         label.setOpaque(true);
-        label.setBackground(BACKGROUND);
+        label.setBackground(Theme.getCurrent().getCell());
         label.setFont(INFO_FONT);
-        label.setForeground(TEXT_COLOR);
+        label.setForeground(Theme.getCurrent().getText());
         return label;
     }
 
+    /* Creates the title with the name of the player */
     private JLabel createTitleLabel(String text) {
         JLabel label = createInfoLabel(text);
         label.setFont(TITLE_FONT);
