@@ -6,15 +6,20 @@ hide empty members
 
 package controller {
 
-    ' Receives the view actions, creates and updates the game, and switches pages
+    ' Receives the actions of the player, creates and updates the game, and switches pages
     class GameController {
+        - {static} BOT_DELAY : Integer
         + setWindow(quoridorWindow : QuoridorWindow)
         + play()
         + quit()
+        + openSettings()
+        + changeTheme(palette : Palette)
         + goHome()
         + startGame()
         + onCellClicked(position : Position)
         + onWallClicked(wall : Wall)
+        + endGame()
+        - playBotTurnLater()
     }
 }
 
