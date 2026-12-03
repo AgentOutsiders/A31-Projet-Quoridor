@@ -81,7 +81,7 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
             Player player = players.get(i);
             PlayerInfoPanel playerPanel = new PlayerInfoPanel(player, Theme.getPawnColor(i));
             m_playerInfoPanels.add(playerPanel);
-            add(playerPanel, getCornerConstraints(i));
+            // add(playerPanel, getCornerConstraints(i));
         }
 
         /* The first player is highlighted from the start */
@@ -115,7 +115,7 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
     /* Called by the model when a player wins: the controller shows the end screen */
     @Override
     public void onGameOver(String winnerName) {
-        m_controller.endGame();
+        m_controller.endGame(winnerName);
     }
 
     /* Updates the numbers of each player panel, and highlights the current player */
