@@ -9,6 +9,7 @@ public abstract class Player
     private final String m_name;
 
     /* Cell where the pawn is */
+    private final Position m_startPosition;
     private Position m_position;
 
     /* Number of walls the player can still place */
@@ -24,17 +25,64 @@ public abstract class Player
     private final GoalAxis m_goalAxis;
 
     /* Number of walls at the start of the game */
+    private final PlayerRole m_role;
+    private boolean m_isEliminated;
     private final int m_initialWalls;
 
+    // Constructor for Classic mode
     public Player(String name, Position startPos, int remainingWalls, int goalCoordinate, GoalAxis goalAxis)
     {
         this.m_name = name;
+        this.m_startPosition = startPos;
         this.m_position = startPos;
         this.m_remainingWalls = remainingWalls;
         this.m_goalCoordinate = goalCoordinate;
         this.m_goalAxis = goalAxis;
+        this.m_role = PlayerRole.CLASSIC;
         this.m_moveCount = 0;
         this.m_initialWalls = remainingWalls;
+        this.m_isEliminated = false;
+    }
+
+    // Overloaded constructor for Pacman mode (Pacman or Ghost)
+    public Player(String name, Position startPos, PlayerRole role)
+    {
+        this.m_name = name;
+        this.m_startPosition = startPos;
+        this.m_position = startPos;
+        this.m_remainingWalls = 0;
+        this.m_goalCoordinate = -1;
+        this.m_goalAxis = GoalAxis.GOAL_Y;
+        this.m_role = role;
+        this.m_moveCount = 0;
+        this.m_isEliminated = false;
+        m_initialWalls = 0;
+    }
+
+    public void resetPosition()
+    {
+        this.m_position = this.m_startPosition;
+        this.m_isEliminated = false;
+    }
+
+    public Position getStartPosition()
+    {
+        return this.m_startPosition;
+    }
+
+    public PlayerRole getRole()
+    {
+        return this.m_role;
+    }
+
+    public boolean isEliminated()
+    {
+        return this.m_isEliminated;
+    }
+
+    public void setEliminated(boolean eliminated)
+    {
+        this.m_isEliminated = eliminated;
     }
 
     /* Name of the player */
@@ -110,6 +158,6 @@ public abstract class Player
         return this.m_position.getY() == this.m_goalCoordinate;
     }
 
-    /* True for the computer, false for a human: each subclass gives its answer */
+    /* Abstract method to know if the player is a computer or a human */
     public abstract boolean isBot();
 }

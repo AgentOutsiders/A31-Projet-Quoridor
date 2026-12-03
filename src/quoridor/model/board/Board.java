@@ -276,4 +276,83 @@ public class Board
         List<Position> path = getShortestPath(player.getPosition(), player.getGoalCoordinate(), player.getGoalAxis());
         return !path.isEmpty();
     }
+
+
+    // PACMAN MODE
+
+    public List<Position> getPacGums()
+    {
+        return this.m_pacGums;
+    }
+
+    public void addPacGum(Position pos)
+    {
+        if (isInside(pos) && !this.m_pacGums.contains(pos))
+        {
+            this.m_pacGums.add(pos);
+        }
+    }
+
+    public boolean removePacGum(Position pos)
+    {
+        return this.m_pacGums.remove(pos);
+    }
+
+    public boolean hasPacGum(Position pos)
+    {
+        return this.m_pacGums.contains(pos);
+    }
+
+    // Checks if two positions are aligned orthogonally with no wall in between
+    public boolean hasLineOfSight(Position from, Position to)
+    {
+        if (!isInside(from) || !isInside(to) || from.equals(to))
+        {
+            return false;
+        }
+
+        if (from.getX() == to.getX())
+        {
+            int x = from.getX();
+            int stepY = (to.getY() > from.getY()) ? 1 : -1;
+            for (int y = from.getY(); y != to.getY(); y += stepY)
+            {
+                if (!canPass(new Position(x, y), new Position(x, y + stepY)))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        if (from.getY() == to.getY())
+        {
+            int y = from.getY();
+            int stepX = (to.getX() > from.getX()) ? 1 : -1;
+            for (int x = from.getX(); x != to.getX(); x += stepX)
+            {
+                if (!canPass(new Position(x, y), new Position(x + stepX, y)))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        return false;
+    }
+
+    // Retrieves valid moves in Pacman mode (no pawn jumping, excludes blocked cells)
+    public List<Position> getPacmanValidSteps(Position current, Set<Position> blockedPositions)
+    {
+        List<Position> validSteps = new ArrayList<>();
+        for (Position neighbor : getAccessibleNeighbors(current))
+        {
+            if (!blockedPositions.contains(neighbor))
+            {
+                validSteps.add(neighbor);
+            }
+        }
+        return validSteps;
+    }
 }
