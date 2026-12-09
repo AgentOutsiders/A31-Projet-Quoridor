@@ -113,8 +113,8 @@ public class GameController {
     }
 
     /* Called when the game is over to display the end screen */
-    public void endGame() {
-        this.m_quoridorWindow.getEndPanel().showResult(this.m_game);
+    public void endGame(String winnerName) {
+        this.m_quoridorWindow.getEndPanel().showResult(this.m_game, winnerName);
         this.m_quoridorWindow.showPage(QuoridorWindow.END);
     }
 

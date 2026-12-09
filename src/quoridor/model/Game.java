@@ -20,6 +20,7 @@ public class Game
     private int m_pacmanLives;
     private int m_eatenPacGums;
     private int m_remainingSteps;
+    private boolean m_canEatGhosts;
 
     public Game(int boardSize, int wallsPerPlayer, GameMode mode, int playerCount, boolean computerOpponent, BotDifficulty botDifficulty)
     {
@@ -158,7 +159,19 @@ public class Game
         if (this.m_mode == GameMode.PACMAN)
         {
             Set<Position> blocked = new HashSet<>();
-            if (current.getRole() == PlayerRole.GHOST)
+            if (current.getRole() == PlayerRole.PACMAN && !this.m_canEatGhosts)
+            {
+                // Pacman cannot pass through ghosts unless he just ate a Super Pac-Gum
+                for (Player player : this.m_players)
+                {
+                    if (player.getRole() == PlayerRole.GHOST && !player.isEliminated())
+                    {
+                        blocked.add(player.getPosition());
+                    }
+                }
+            }
+
+            else if (current.getRole() == PlayerRole.GHOST)
             {
                 // Ghosts cannot land on other active ghosts or on Pac-Gums
                 for (Player player : this.m_players)
@@ -234,11 +247,12 @@ public class Game
 
         if (current.getRole() == PlayerRole.PACMAN)
         {
-            for (Player player : this.m_players)
-            {
-                if (player.getRole() == PlayerRole.GHOST && !player.isEliminated() && player.getPosition().equals(target))
-                {
-                    player.setEliminated(true);
+            if (this.m_canEatGhosts) {
+                for (Player player : this.m_players) {
+                    if (player.getRole() == PlayerRole.GHOST && !player.isEliminated() && player.getPosition().equals(target))
+                    {
+                        player.setEliminated(true);
+                    }
                 }
             }
 
@@ -253,6 +267,7 @@ public class Game
                     return true;
                 }
                 this.m_remainingSteps = 3;
+                this.m_canEatGhosts = true;
             }
             else
             {
@@ -453,6 +468,7 @@ public class Game
         this.m_pacmanLives = 3;
         this.m_eatenPacGums = 0;
         this.m_remainingSteps = 2;
+        this.m_canEatGhosts = false;
 
         // 1 Pacman + 4 Ghosts on a 9x9 board
         this.m_players.add(new HumanPlayer("Pacman", new Position(4, 6), PlayerRole.PACMAN));

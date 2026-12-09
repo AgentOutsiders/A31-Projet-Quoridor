@@ -141,20 +141,14 @@ public class EndPanel extends BackgroundPanel {
     }
 
     /* Updates the end panel with the results of the game */
-    public void showResult(Game game) {
+    public void showResult(Game game, String winnerName) {
         /* Nothing to show without a game */
         if (game == null) {
             return;
         }
 
         /* The title announces the winner */
-        Player winner = game.getWinner();
-        if (winner != null) {
-            m_winnerLabel.setText("Victoire de " + winner.getName() + " !");
-        }
-        else {
-            m_winnerLabel.setText("Partie terminée");
-        }
+        m_winnerLabel.setText("Victoire de " + winnerName + " !");
 
         /* Remove the panels of the previous game */
         m_playersGrid.removeAll();
