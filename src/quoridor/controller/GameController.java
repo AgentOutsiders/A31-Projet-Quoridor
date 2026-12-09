@@ -10,6 +10,7 @@ import quoridor.view.QuoridorWindow;
 import quoridor.view.Theme;
 import quoridor.view.screens.ConfigPanel;
 import quoridor.view.screens.GamePanel;
+import quoridor.view.screens.PlacementPanel;
 
 /* The controller: receives the actions of the player, updates the game and changes the page */
 public class GameController {
@@ -67,13 +68,22 @@ public class GameController {
 
         this.m_game = new Game(gridSize, wallCount, gameMode, playerCount, computerOpponent, botDifficulty);
 
-        /* The game page observes the game, to redraw the board after each move */
-        GamePanel gamePanel = m_quoridorWindow.getGamePanel();
-        m_game.addObserver(gamePanel);
+        if(gameMode == GameMode.PACMAN) {
+            PlacementPanel placementPanel = m_quoridorWindow.getPlacementPanel();
+            m_game.addObserver(placementPanel);
 
-        /* We give the game to the game page, then we show it */
-        gamePanel.setGame(this.m_game);
-        m_quoridorWindow.showPage(QuoridorWindow.GAME);
+            placementPanel.setGame(this.m_game);
+            m_quoridorWindow.showPage(QuoridorWindow.PLACEMENT);
+        }
+        else {
+            /* The game page observes the game, to redraw the board after each move */
+            GamePanel gamePanel = m_quoridorWindow.getGamePanel();
+            m_game.addObserver(gamePanel);
+
+            /* We give the game to the game page, then we show it */
+            gamePanel.setGame(this.m_game);
+            m_quoridorWindow.showPage(QuoridorWindow.GAME);
+        }
     }
 
     /* Called when the player clicks on a cell: moves the current pawn */
@@ -117,5 +127,15 @@ public class GameController {
         javax.swing.Timer timer = new javax.swing.Timer(BOT_DELAY, e -> m_game.playBotTurn());
         timer.setRepeats(false);
         timer.start();
+    }
+
+    public void onFixedWallsClicked()
+    {
+        this.m_game.setupFixedPacmanWalls();
+    }
+
+    public void onRandomWallsClicked()
+    {
+        this.m_game.setupRandomPacmanWalls();
     }
 }

@@ -1,6 +1,9 @@
 package quoridor.view.components;
 
+import quoridor.model.Game;
+import quoridor.model.GameMode;
 import quoridor.model.players.Player;
+import quoridor.model.players.PlayerRole;
 import quoridor.view.Palette;
 import quoridor.view.Theme;
 
@@ -27,6 +30,8 @@ public class PlayerInfoPanel extends JPanel {
     private JLabel m_remainingWalls;
     private JLabel m_placedWalls;
     private JLabel m_numberOfMoves;
+    private JLabel m_eatenPacGums;
+    private JLabel m_pacmanLives;
 
     /* The color of the pawn, for the dot and the highlight */
     private Color m_playerColor;
@@ -34,12 +39,15 @@ public class PlayerInfoPanel extends JPanel {
     /* The player shown by this panel */
     private Player m_player;
 
+    private Game m_game;
+
     /* True when it is the turn of this player */
     private boolean m_active;
 
-    public PlayerInfoPanel(Player player, Color playerColor) {
+    public PlayerInfoPanel(Player player, Color playerColor, Game game) {
         m_player = player;
         m_playerColor = playerColor;
+        m_game = game;
 
         setLayout(new BorderLayout());
 
@@ -56,6 +64,11 @@ public class PlayerInfoPanel extends JPanel {
         m_placedWalls = createInfoLabel("");
         m_numberOfMoves = createInfoLabel("");
 
+        if(m_game.getMode() == GameMode.PACMAN) {
+            m_pacmanLives = createInfoLabel("");
+            m_eatenPacGums = createInfoLabel("");
+        }
+
         /* Name and pawn color side by side */
         JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
         header.setOpaque(false);
@@ -65,9 +78,19 @@ public class PlayerInfoPanel extends JPanel {
         /* The three lines of information, one under the other */
         JPanel infoContainer = new JPanel(new GridLayout(3, 1));
         infoContainer.setOpaque(false);
-        infoContainer.add(m_remainingWalls);
-        infoContainer.add(m_placedWalls);
-        infoContainer.add(m_numberOfMoves);
+        if(m_game.getMode() == GameMode.PACMAN) {
+            if(m_player.getRole() == PlayerRole.PACMAN) {
+                infoContainer.add(m_pacmanLives);
+                infoContainer.add(m_eatenPacGums);
+            }
+            infoContainer.add(m_numberOfMoves);
+        }
+        else {
+            infoContainer.add(m_remainingWalls);
+            infoContainer.add(m_placedWalls);
+            infoContainer.add(m_numberOfMoves);
+        }
+
 
         add(header, BorderLayout.NORTH);
         add(infoContainer, BorderLayout.CENTER);
@@ -77,9 +100,16 @@ public class PlayerInfoPanel extends JPanel {
 
     /* Updates the numbers and shows if it is the turn of this player */
     public void refresh(boolean active) {
-        m_remainingWalls.setText("Murs restants : " + m_player.getRemainingWalls());
-        m_placedWalls.setText("Murs posés : " + m_player.getPlacedWalls());
-        m_numberOfMoves.setText("Déplacements : " + m_player.getMoveCount());
+        if(m_game.getMode() == GameMode.PACMAN) {
+            m_pacmanLives.setText("Vies restantes : " + m_game.getPacmanLives());
+            m_eatenPacGums.setText("Pac-gommes mangés : " + m_game.getEatenPacGums());
+            m_numberOfMoves.setText("Déplacements : " + m_player.getMoveCount());
+        }
+        else {
+            m_remainingWalls.setText("Murs restants : " + m_player.getRemainingWalls());
+            m_placedWalls.setText("Murs posés : " + m_player.getPlacedWalls());
+            m_numberOfMoves.setText("Déplacements : " + m_player.getMoveCount());
+        }
 
         m_active = active;
         repaint();

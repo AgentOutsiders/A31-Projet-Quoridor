@@ -12,8 +12,17 @@ public class Theme {
             new Color(0xD0, 0x2D, 0x2B),
             new Color(0x6B, 0xCC, 0x4A),
             new Color(0xFE, 0xC5, 0x1B),
-            new Color(0, 0, 0)
     };
+
+    public static final Color[] PACMAN_PAWN_COLORS = new Color[] {
+            new Color(247, 197, 0),
+            new Color(246, 0, 50),
+            new Color(51, 147, 246),
+            new Color(247, 99, 0),
+            new Color(247, 49, 151),
+    };
+
+    public static final Color PASTEL_PINK = new Color(0xFF, 0xC1, 0xBA);
 
     /* Wood theme: the colors used since the beginning */
     public static final Palette WOOD = new Palette(
@@ -68,6 +77,17 @@ public class Theme {
             return PAWN_COLORS[index];
         }
         return Color.BLACK;
+    }
+
+    public static Color getPacmanPawnColor(int index) {
+        if(index >= 0 && index < PACMAN_PAWN_COLORS.length) {
+            return PACMAN_PAWN_COLORS[index];
+        }
+        return Color.BLACK;
+    }
+
+    public static Color getPacgumPawnColor(int index) {
+        return PASTEL_PINK;
     }
 
     /* Changes the theme: the pages must then be told to apply it */

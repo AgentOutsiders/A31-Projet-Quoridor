@@ -2,6 +2,7 @@ package quoridor.view.screens;
 
 import quoridor.controller.GameController;
 import quoridor.model.Game;
+import quoridor.model.GameMode;
 import quoridor.model.GameObserver;
 import quoridor.model.players.Player;
 import quoridor.view.Theme;
@@ -24,6 +25,9 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
     private static final int[] CORNER_COLS = {0, 2, 0, 2};
     private static final int[] CORNER_ROWS = {0, 0, 1, 1};
     private static final int[] CORNER_ANCHORS = {GridBagConstraints.NORTHWEST, GridBagConstraints.NORTHEAST, GridBagConstraints.SOUTHWEST, GridBagConstraints.SOUTHEAST};
+
+    /* */
+    private JPanel m_columnPanel;
 
     /* The controller, to send the player's clicks */
     private GameController m_controller;
@@ -75,13 +79,40 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
         }
         m_playerInfoPanels.clear();
 
-        /* Create one panel per player and add it in its corner */
+        /* Remove the column of the previous game */
+        if (m_columnPanel != null) {
+            remove(m_columnPanel);
+            m_columnPanel = null;
+        }
+
         List<Player> players = m_game.getPlayers();
-        for (int i = 0; i < players.size(); i++) {
-            Player player = players.get(i);
-            PlayerInfoPanel playerPanel = new PlayerInfoPanel(player, Theme.getPawnColor(i));
-            m_playerInfoPanels.add(playerPanel);
-            add(playerPanel, getCornerConstraints(i));
+
+        if (m_game.getMode() == GameMode.PACMAN) {
+            /* Create a single-column panel with spacing between player panels */
+            m_columnPanel = new JPanel(new GridLayout(0, 1, 0, MARGIN));
+
+            /* Make the column transparent */
+            m_columnPanel.setOpaque(false);
+
+            /* Create one panel per player, add it to the column and keep it in the list */
+            for (int i = 0; i < players.size(); i++) {
+                Player player = players.get(i);
+                PlayerInfoPanel playerPanel = new PlayerInfoPanel(player, Theme.getPacmanPawnColor(i), game);
+                m_columnPanel.add(playerPanel);
+                m_playerInfoPanels.add(playerPanel);
+            }
+
+            /* Add the column to the page with its constraints */
+            add(m_columnPanel, getColumnConstraints());
+        }
+        else {
+            /* Create one panel per player and add it in its corner */
+            for (int i = 0; i < players.size(); i++) {
+                Player player = players.get(i);
+                PlayerInfoPanel playerPanel = new PlayerInfoPanel(player, Theme.getPawnColor(i), game);
+                m_playerInfoPanels.add(playerPanel);
+                add(playerPanel, getCornerConstraints(i));
+            }
         }
 
         /* The first player is highlighted from the start */
@@ -127,5 +158,19 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
             Player player = players.get(i);
             m_playerInfoPanels.get(i).refresh(player == currentPlayer);
         }
+    }
+
+    /* Constraints that place the Pacman player column on the left side */
+    private GridBagConstraints getColumnConstraints() {
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = 0;
+        constraints.gridy = 0;
+        constraints.gridheight = 2;
+        constraints.weightx = 1;
+        constraints.weighty = 1;
+        constraints.anchor = GridBagConstraints.WEST;
+        constraints.insets = new Insets(MARGIN, MARGIN, MARGIN, MARGIN);
+
+        return constraints;
     }
 }

@@ -1,11 +1,7 @@
 package quoridor.view;
 
 import quoridor.controller.GameController;
-import quoridor.view.screens.ConfigPanel;
-import quoridor.view.screens.EndPanel;
-import quoridor.view.screens.GamePanel;
-import quoridor.view.screens.HomePanel;
-import quoridor.view.screens.SettingsPanel;
+import quoridor.view.screens.*;
 
 import javax.swing.*;
 import java.awt.*;
@@ -19,6 +15,7 @@ public class QuoridorWindow extends JFrame {
     public static final String GAME = "Game";
     public static final String END = "End";
     public static final String SETTINGS = "Settings";
+    public static final String PLACEMENT = "Placement";
 
     /* The layout that shows only one page at a time */
     private CardLayout m_cardLayout;
@@ -32,6 +29,7 @@ public class QuoridorWindow extends JFrame {
     private GamePanel m_gamePanel;
     private EndPanel m_endPanel;
     private SettingsPanel m_settingsPanel;
+    private PlacementPanel m_placementPanel;
 
     public QuoridorWindow(GameController controller) {
         /* For the title */
@@ -59,6 +57,7 @@ public class QuoridorWindow extends JFrame {
         m_gamePanel = new GamePanel(controller);
         m_endPanel = new EndPanel(controller);
         m_settingsPanel = new SettingsPanel(controller);
+        m_placementPanel = new PlacementPanel(controller);
 
         /* We add each page with its name */
         m_container.add(m_homePanel, HOME);
@@ -66,6 +65,7 @@ public class QuoridorWindow extends JFrame {
         m_container.add(m_gamePanel, GAME);
         m_container.add(m_endPanel, END);
         m_container.add(m_settingsPanel, SETTINGS);
+        m_container.add(m_placementPanel, PLACEMENT);
 
         /* We show the home page first */
         showPage(HOME);
@@ -86,6 +86,7 @@ public class QuoridorWindow extends JFrame {
         m_gamePanel.applyTheme();
         m_endPanel.applyTheme();
         m_settingsPanel.applyTheme();
+        m_placementPanel.applyTheme();
     }
 
     /* To give the config page to the controller */
@@ -102,4 +103,7 @@ public class QuoridorWindow extends JFrame {
     public EndPanel getEndPanel() {
         return this.m_endPanel;
     }
+
+    /* To give the placement page to the controller */
+    public PlacementPanel getPlacementPanel() { return this.m_placementPanel; }
 }

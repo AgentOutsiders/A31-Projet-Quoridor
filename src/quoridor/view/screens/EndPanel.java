@@ -163,7 +163,7 @@ public class EndPanel extends BackgroundPanel {
         List<Player> players = game.getPlayers();
         for (int i = 0; i < players.size(); i++) {
             Player player = players.get(i);
-            PlayerInfoPanel playerPanel = new PlayerInfoPanel(player, Theme.getPawnColor(i));
+            PlayerInfoPanel playerPanel = new PlayerInfoPanel(player, Theme.getPawnColor(i), game);
             m_playersGrid.add(playerPanel);
         }
 
