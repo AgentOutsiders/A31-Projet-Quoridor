@@ -100,8 +100,16 @@ public class GameController {
         }
     }
 
-    /* Called when the player clicks on a corridor: places a wall */
+    /* Called when the player clicks on a corridor: places or removes a wall in manual placement, places a wall during the game */
     public void onWallClicked(Wall wall) {
+        /* On the placement page, only the manual placement can change the walls */
+        if (m_isPlacingWalls) {
+            if (m_isManualPlacement) {
+                m_game.togglePacmanPlacementWall(wall);
+            }
+            return;
+        }
+
         /* No game, or the computer is playing: the click is ignored */
         if (m_game == null || m_game.isBotTurn()) {
             return;
