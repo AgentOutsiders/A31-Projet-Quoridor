@@ -7,6 +7,9 @@ import java.util.*;
 
 public class Game
 {
+    private static final int PACMAN_START_LIVES = 3;
+    private static final int PACMAN_TOTAL_GUMS = 4;
+
     private final Board m_board;
     private final List<Player> m_players;
     private final List<GameObserver> m_observers;
@@ -468,7 +471,7 @@ public class Game
 
     private void initPacmanMode()
     {
-        this.m_pacmanLives = 3;
+        this.m_pacmanLives = PACMAN_START_LIVES;
         this.m_eatenPacGums = 0;
         this.m_remainingSteps = 2;
         this.m_canEatGhosts = false;
@@ -592,5 +595,21 @@ public class Game
         notifyBoardUpdated();
     }
 
+    /* Score of the ghosts: Pacman loses one life each time a ghost eats him */
+    public int getTimesPacmanEaten()
+    {
+        return PACMAN_START_LIVES - this.m_pacmanLives;
+    }
 
+    /* Number of pac-gums at the start of a Pacman game */
+    public int getTotalPacGums()
+    {
+        return PACMAN_TOTAL_GUMS;
+    }
+
+    /* Pacman wins when he has eaten all the pac-gums */
+    public boolean isPacmanWinner()
+    {
+        return this.m_board.getPacGums().isEmpty();
+    }
 }

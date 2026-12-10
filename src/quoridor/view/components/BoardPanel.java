@@ -327,7 +327,7 @@ public class BoardPanel extends JPanel {
 
         /* Shift to center the pac-gum in the cell */
         int shift = (CELL - PACGUM_PAWN) / 2;
-        g2.setColor(Theme.getPacgumPawnColor(0));
+        g2.setColor(Theme.getPacGumColor());
 
         for (Position pos : pacGums) {
             int cellX = OFFSET + pos.getX() * (CELL + GAP);

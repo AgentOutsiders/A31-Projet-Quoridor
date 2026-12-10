@@ -22,7 +22,8 @@ public class Theme {
             new Color(247, 49, 151),
     };
 
-    public static final Color PASTEL_PINK = new Color(0xFF, 0xC1, 0xBA);
+    /* Color of the pac-gums, strong enough to be seen on the cells of every theme */
+    private static final Color PAC_GUM_COLOR = new Color(0xEE, 0x6F, 0x6F);
 
     /* Wood theme: the colors used since the beginning */
     public static final Palette WOOD = new Palette(
@@ -43,27 +44,46 @@ public class Theme {
             loadImage("/images/wood_background.jpeg")
     );
 
-    /* Retro night theme: dark purple like an old arcade room, cream text, pink accent */
+    /* Retro night theme: deep purple like an old arcade room, neon pink accent */
     public static final Palette RETRO_NIGHT = new Palette(
             "Nuit rétro",
-            new Color(0x14, 0x12, 0x2B),   /* page */
-            new Color(0x0A, 0x09, 0x18),   /* frame */
-            new Color(0x25, 0x22, 0x4A),   /* board */
-            new Color(0x3A, 0x36, 0x70),   /* cell */
-            new Color(0xF2, 0xE9, 0xD8),   /* text */
-            new Color(0xF2, 0xE9, 0xD8),   /* text on button */
-            new Color(0xE0, 0x45, 0x7B),   /* accent */
-            new Color(0xF2, 0x66, 0x9A),   /* accent hover */
-            new Color(0x0A, 0x09, 0x18),   /* action */
-            new Color(0x2A, 0x26, 0x50),   /* action hover */
-            new Color(0x25, 0x22, 0x4A),   /* unselected */
-            new Color(0x1E, 0x1C, 0x3A),   /* disabled */
-            new Color(0x5E, 0x5A, 0x8A),   /* disabled text */
+            new Color(0x1A, 0x0F, 0x2E),   /* page */
+            new Color(0x0D, 0x06, 0x18),   /* frame */
+            new Color(0x2E, 0x1A, 0x4F),   /* board */
+            new Color(0x4A, 0x2C, 0x7A),   /* cell */
+            new Color(0xF5, 0xE9, 0xFF),   /* text */
+            new Color(0xF5, 0xE9, 0xFF),   /* text on button */
+            new Color(0xFF, 0x4F, 0xA3),   /* accent */
+            new Color(0xFF, 0x77, 0xBC),   /* accent hover */
+            new Color(0x0D, 0x06, 0x18),   /* action */
+            new Color(0x3A, 0x21, 0x60),   /* action hover */
+            new Color(0x2E, 0x1A, 0x4F),   /* unselected */
+            new Color(0x23, 0x14, 0x3D),   /* disabled */
+            new Color(0x7A, 0x62, 0xA0),   /* disabled text */
             loadImage("/images/retro_background.jpeg")
     );
 
+    /* Glacier theme: snow white corridors and icy blue cells, steel blue frame like the fir trees in the fog */
+    public static final Palette GLACIER = new Palette(
+            "Glacier",
+            new Color(0xE6, 0xF0, 0xF8),   /* page */
+            new Color(0x3E, 0x5F, 0x82),   /* frame */
+            new Color(0xF4, 0xF8, 0xFC),   /* board */
+            new Color(0xC4, 0xD9, 0xEB),   /* cell */
+            new Color(0x14, 0x26, 0x3D),   /* text */
+            new Color(0xF7, 0xFB, 0xFF),   /* text on button */
+            new Color(0x2A, 0x6F, 0xA8),   /* accent */
+            new Color(0x3D, 0x85, 0xC0),   /* accent hover */
+            new Color(0x2C, 0x4A, 0x6B),   /* action */
+            new Color(0x3E, 0x5F, 0x82),   /* action hover */
+            new Color(0xF7, 0xFB, 0xFF),   /* unselected */
+            new Color(0xDC, 0xE6, 0xEF),   /* disabled */
+            new Color(0x8F, 0xA3, 0xB8),   /* disabled text */
+            loadImage("/images/ice_background.png")
+    );
+
     /* All the themes, in the order of the settings screen */
-    private static final Palette[] PALETTES = { WOOD, RETRO_NIGHT };
+    private static final Palette[] PALETTES = { WOOD, RETRO_NIGHT, GLACIER };
 
     /* The theme used by the interface right now */
     private static Palette m_current = WOOD;
@@ -86,8 +106,9 @@ public class Theme {
         return Color.BLACK;
     }
 
-    public static Color getPacgumPawnColor(int index) {
-        return PASTEL_PINK;
+    /* Color of the pac-gums */
+    public static Color getPacGumColor() {
+        return PAC_GUM_COLOR;
     }
 
     /* Changes the theme: the pages must then be told to apply it */

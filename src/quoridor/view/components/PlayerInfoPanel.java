@@ -76,7 +76,7 @@ public class PlayerInfoPanel extends JPanel {
         header.add(new ColorDot(m_playerColor));
 
         /* The three lines of information, one under the other */
-        JPanel infoContainer = new JPanel(new GridLayout(3, 1));
+        JPanel infoContainer = new JPanel(new GridLayout(0, 1));
         infoContainer.setOpaque(false);
         if(m_game.getMode() == GameMode.PACMAN) {
             if(m_player.getRole() == PlayerRole.PACMAN) {
@@ -102,7 +102,7 @@ public class PlayerInfoPanel extends JPanel {
     public void refresh(boolean active) {
         if(m_game.getMode() == GameMode.PACMAN) {
             m_pacmanLives.setText("Vies restantes : " + m_game.getPacmanLives());
-            m_eatenPacGums.setText("Pac-gommes mangés : " + m_game.getEatenPacGums());
+            m_eatenPacGums.setText("Pac-gommes mangées : " + m_game.getEatenPacGums());
             m_numberOfMoves.setText("Déplacements : " + m_player.getMoveCount());
         }
         else {

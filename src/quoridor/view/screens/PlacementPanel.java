@@ -50,10 +50,20 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
         add(m_boardPanel, mainConstraints);
 
         applyTheme();
-        m_fixedButton.addActionListener(e -> controller.onFixedWallsClicked());
-        m_randomButton.addActionListener(e -> controller.onRandomWallsClicked());
-        m_manualButton.addActionListener(e -> controller.onManualWallsClicked());
-        m_startButton.addActionListener(e -> controller.showGameScreen());
+        /* Each button tells the controller, and only the manual placement shows the wall preview */
+        m_fixedButton.addActionListener(e -> {
+            m_boardPanel.setShowPlacementPreview(false);
+            m_controller.onFixedWallsClicked();
+        });
+        m_randomButton.addActionListener(e -> {
+            m_boardPanel.setShowPlacementPreview(false);
+            m_controller.onRandomWallsClicked();
+        });
+        m_manualButton.addActionListener(e -> {
+            m_boardPanel.setShowPlacementPreview(true);
+            m_controller.onManualWallsClicked();
+        });
+        m_startButton.addActionListener(e -> m_controller.showGameScreen());
 
     }
 
@@ -62,32 +72,27 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
         Palette palette = Theme.getCurrent();
 
         if (m_fixedButton != null) {
-            m_boardPanel.setShowPlacementPreview(false);
             m_fixedButton.setBackground(palette.getAction());
             m_fixedButton.setForeground(palette.getTextOnButton());
         }
 
         if (m_randomButton != null) {
-            m_boardPanel.setShowPlacementPreview(false);
             m_randomButton.setBackground(palette.getAction());
             m_randomButton.setForeground(palette.getTextOnButton());
         }
 
         if (m_manualButton != null) {
-            m_boardPanel.setShowPlacementPreview(false);
             m_manualButton.setBackground(palette.getAction());
             m_manualButton.setForeground(palette.getTextOnButton());
         }
 
         if (m_startButton != null) {
-            m_boardPanel.setShowPlacementPreview(true);
             m_startButton.setBackground(palette.getAction());
             m_startButton.setForeground(palette.getTextOnButton());
         }
 
         if (m_wallCounter != null) {
             m_wallCounter.setForeground(palette.getText());
-            m_wallCounter.setForeground(palette.getTextOnButton());
         }
 
         repaint();
@@ -96,6 +101,7 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
     public void setGame(Game game) {
         m_game = game;
         m_boardPanel.setGame(game);
+        m_boardPanel.setShowPlacementPreview(false);
         updateWallCounter();
     }
 
