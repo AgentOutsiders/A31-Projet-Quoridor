@@ -130,7 +130,8 @@ public class Game
 
     public void resetGame()
     {
-        this.m_board.clear();
+        this.m_board.clearPacgum();
+        this.m_board.clearWalls();
         this.m_players.clear();
         this.m_currentPlayerIndex = 0;
         this.m_isFinished = false;
@@ -544,4 +545,12 @@ public class Game
 
         return false;
     }
+
+    public void clearPacmanWalls()
+    {
+        this.m_board.clearWalls();
+        notifyBoardUpdated();
+    }
+
+
 }

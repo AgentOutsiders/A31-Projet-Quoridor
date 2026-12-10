@@ -18,6 +18,11 @@ public class GameController {
     /* Time before the computer plays, so the human can see each move, in milliseconds */
     private static final int BOT_DELAY = 700;
 
+    /* True while the players place the walls in Pacman mode: the pawns cannot move */
+    private boolean m_isPlacingWalls;
+
+    private boolean m_isManualPlacement;
+
     /* The window, to change the displayed page */
     private QuoridorWindow m_quoridorWindow;
 
@@ -72,24 +77,20 @@ public class GameController {
             PlacementPanel placementPanel = m_quoridorWindow.getPlacementPanel();
             m_game.addObserver(placementPanel);
 
+            m_isPlacingWalls = true;
+
             placementPanel.setGame(this.m_game);
             m_quoridorWindow.showPage(QuoridorWindow.PLACEMENT);
         }
         else {
-            /* The game page observes the game, to redraw the board after each move */
-            GamePanel gamePanel = m_quoridorWindow.getGamePanel();
-            m_game.addObserver(gamePanel);
-
-            /* We give the game to the game page, then we show it */
-            gamePanel.setGame(this.m_game);
-            m_quoridorWindow.showPage(QuoridorWindow.GAME);
+            showGameScreen();
         }
     }
 
     /* Called when the player clicks on a cell: moves the current pawn */
     public void onCellClicked(Position position) {
-        /* No game, or the computer is playing: the click is ignored */
-        if (m_game == null || m_game.isBotTurn()) {
+        /* No game, or the computer is playing or the walls are being placed: the click is ignored */
+        if (m_game == null || m_game.isBotTurn() || m_isPlacingWalls) {
             return;
         }
 
@@ -137,5 +138,22 @@ public class GameController {
     public void onRandomWallsClicked()
     {
         this.m_game.setupRandomPacmanWalls();
+    }
+
+    public void onManualWallsClicked() {
+        this.m_isManualPlacement = true;
+        this.m_game.clearPacmanWalls();
+    }
+
+    public void showGameScreen() {
+        /* The game page observes the game, to redraw the board after each move */
+        GamePanel gamePanel = m_quoridorWindow.getGamePanel();
+        m_game.addObserver(gamePanel);
+
+        m_isPlacingWalls = false;
+
+        /* We give the game to the game page, then we show it */
+        gamePanel.setGame(this.m_game);
+        m_quoridorWindow.showPage(QuoridorWindow.GAME);
     }
 }

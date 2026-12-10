@@ -64,6 +64,8 @@ public class BoardPanel extends JPanel {
     /* The current game to draw, given when the player starts a game */
     private Game m_game;
 
+    private boolean m_showArrows;
+
     /* The controller, to send the clicked cell or wall */
     private GameController m_controller;
 
@@ -381,7 +383,7 @@ public class BoardPanel extends JPanel {
     /* One arrow in each cell where the current player can go, pointing away from its pawn */
     private void drawMoveArrows(Graphics2D g2) {
         /* No arrows while the computer is playing */
-        if (m_game.isBotTurn()) {
+        if (m_game.isBotTurn() || m_showArrows) {
             return;
         }
 
@@ -586,5 +588,9 @@ public class BoardPanel extends JPanel {
             return Theme.getPacmanPawnColor(index);
         }
         return Theme.getPawnColor(index);
+    }
+
+    public void setShowArrows(boolean showArrows) {
+        this.m_showArrows = showArrows;
     }
 }

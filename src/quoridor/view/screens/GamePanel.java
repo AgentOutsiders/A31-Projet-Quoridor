@@ -89,7 +89,7 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
 
         if (m_game.getMode() == GameMode.PACMAN) {
             /* Create a single-column panel with spacing between player panels */
-            m_columnPanel = new JPanel(new GridLayout(0, 1, 0, MARGIN));
+            m_columnPanel = new JPanel(new GridLayout(1, 0, MARGIN, 0));
 
             /* Make the column transparent */
             m_columnPanel.setOpaque(false);
@@ -146,7 +146,7 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
     /* Called by the model when a player wins: the controller shows the end screen */
     @Override
     public void onGameOver(String winnerName) {
-        m_controller.endGame();
+        m_controller.endGame(winnerName);
     }
 
     /* Updates the numbers of each player panel, and highlights the current player */
@@ -165,10 +165,10 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.gridx = 0;
         constraints.gridy = 0;
-        constraints.gridheight = 2;
+        constraints.gridheight = 1;
         constraints.weightx = 1;
-        constraints.weighty = 1;
-        constraints.anchor = GridBagConstraints.WEST;
+        constraints.weighty = 0;
+        constraints.anchor = GridBagConstraints.CENTER;
         constraints.insets = new Insets(MARGIN, MARGIN, MARGIN, MARGIN);
 
         return constraints;

@@ -7,6 +7,7 @@ import quoridor.view.Palette;
 import quoridor.view.Theme;
 import quoridor.view.components.BackgroundPanel;
 import quoridor.view.components.BoardPanel;
+import quoridor.view.components.FramePanel;
 
 import javax.swing.*;
 import java.awt.*;
@@ -24,31 +25,35 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
     private JLabel m_wallCounter;
     private JButton m_startButton;
 
+    private static final int PACMAN_WALL_COUNT = 6;
+
     public PlacementPanel(GameController controller) {
         m_controller = controller;
         setLayout(new GridBagLayout());
 
         m_boardPanel = new BoardPanel(m_controller);
+        m_boardPanel.setShowArrows(true);
         JPanel leftColumnPanel = createButtonColumn();
 
         GridBagConstraints mainConstraints = new GridBagConstraints();
-        mainConstraints.insets = new Insets(20, 20, 20, 20);
 
         mainConstraints.gridx = 0;
         mainConstraints.gridy = 0;
         mainConstraints.weightx = 0.2;
         mainConstraints.weighty = 1.0;
+        mainConstraints.insets = new Insets(20, 140, 20, 20);
         add(leftColumnPanel, mainConstraints);
 
         mainConstraints.gridx = 1;
         mainConstraints.weightx = 0.8;
+        mainConstraints.insets = new Insets(20, 20, 20, 20);
         add(m_boardPanel, mainConstraints);
 
         applyTheme();
         m_fixedButton.addActionListener(e -> controller.onFixedWallsClicked());
         m_randomButton.addActionListener(e -> controller.onRandomWallsClicked());
-        m_manualButton.addActionListener(e -> controller.play());
-        m_startButton.addActionListener(e -> controller.play());
+        m_manualButton.addActionListener(e -> controller.onManualWallsClicked());
+        m_startButton.addActionListener(e -> controller.showGameScreen());
 
     }
 
@@ -84,16 +89,17 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
         repaint();
     }
 
-
     public void setGame(Game game) {
         m_game = game;
         m_boardPanel.setGame(game);
+        updateWallCounter();
     }
 
     /* Called by the game when the walls change: the board is drawn again */
     @Override
     public void onBoardUpdated() {
         m_boardPanel.repaint();
+        updateWallCounter();
     }
 
     /* Nothing to do: a game cannot end while the walls are being placed */
@@ -107,12 +113,11 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
         m_manualButton = createButton("Placement manuel");
         m_startButton = createButton("Démarrer");
 
-        m_wallCounter = new JLabel("Murs posés : 6 / 6");
+        m_wallCounter = new JLabel("Murs posés : 0 / " + PACMAN_WALL_COUNT);
         m_wallCounter.setFont(new Font("SansSerif", Font.BOLD, 14));
         m_wallCounter.setHorizontalAlignment(SwingConstants.CENTER);
 
-        JPanel leftColumnPanel = new JPanel(new GridLayout(0, 1, 0, 15));
-        leftColumnPanel.setOpaque(false);
+        JPanel leftColumnPanel = new FramePanel(new GridLayout(0, 1, 0, 15));
 
         leftColumnPanel.add(m_fixedButton);
         leftColumnPanel.add(m_randomButton);
@@ -153,5 +158,17 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
         });
 
         return button;
+    }
+
+    /* Shows the number of placed walls: the game can start only with all the walls */
+    private void updateWallCounter() {
+        int wallValue = m_game.getBoard().getWalls().size();
+        m_wallCounter.setText("Murs posés : " +  wallValue + " / " + PACMAN_WALL_COUNT);
+        if (wallValue == PACMAN_WALL_COUNT) {
+            m_startButton.setEnabled(true);
+        } else {
+            m_startButton.setEnabled(false);
+        }
+
     }
 }
