@@ -27,7 +27,7 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
     private static final int[] CORNER_ANCHORS = {GridBagConstraints.NORTHWEST, GridBagConstraints.NORTHEAST, GridBagConstraints.SOUTHWEST, GridBagConstraints.SOUTHEAST};
 
     /* */
-    private JPanel m_columnPanel;
+    private JPanel m_rowPanel;
 
     /* The controller, to send the player's clicks */
     private GameController m_controller;
@@ -49,15 +49,6 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
         applyTheme();
 
         m_boardPanel = new BoardPanel(m_controller);
-
-        /* The board is in the middle column and takes the two rows */
-        GridBagConstraints constraints = new GridBagConstraints();
-        constraints.gridx = 1;
-        constraints.gridy = 0;
-        constraints.gridheight = 2;
-        constraints.weightx = 0;
-        constraints.anchor = GridBagConstraints.CENTER;
-        add(m_boardPanel, constraints);
     }
 
     /* Applies the colors of the current theme to the page */
@@ -73,6 +64,9 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
         /* The board needs the game to draw it */
         m_boardPanel.setGame(game);
 
+        remove(m_boardPanel);
+        add(m_boardPanel, getBoardConstraints());
+
         /* Remove the panels of the previous game */
         for (PlayerInfoPanel panel : m_playerInfoPanels) {
             remove(panel);
@@ -80,30 +74,30 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
         m_playerInfoPanels.clear();
 
         /* Remove the column of the previous game */
-        if (m_columnPanel != null) {
-            remove(m_columnPanel);
-            m_columnPanel = null;
+        if (m_rowPanel != null) {
+            remove(m_rowPanel);
+            m_rowPanel = null;
         }
 
         List<Player> players = m_game.getPlayers();
 
         if (m_game.getMode() == GameMode.PACMAN) {
             /* Create a single-column panel with spacing between player panels */
-            m_columnPanel = new JPanel(new GridLayout(1, 0, MARGIN, 0));
+            m_rowPanel = new JPanel(new GridLayout(1, 0, MARGIN, 0));
 
             /* Make the column transparent */
-            m_columnPanel.setOpaque(false);
+            m_rowPanel.setOpaque(false);
 
             /* Create one panel per player, add it to the column and keep it in the list */
             for (int i = 0; i < players.size(); i++) {
                 Player player = players.get(i);
                 PlayerInfoPanel playerPanel = new PlayerInfoPanel(player, Theme.getPacmanPawnColor(i), game);
-                m_columnPanel.add(playerPanel);
+                m_rowPanel.add(playerPanel);
                 m_playerInfoPanels.add(playerPanel);
             }
 
             /* Add the column to the page with its constraints */
-            add(m_columnPanel, getColumnConstraints());
+            add(m_rowPanel, getRowConstraints());
         }
         else {
             /* Create one panel per player and add it in its corner */
@@ -121,19 +115,6 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
         /* Ask Swing to compute the layout again and redraw */
         revalidate();
         repaint();
-    }
-
-    /* Constraints that put a player panel in the corner number index */
-    private GridBagConstraints getCornerConstraints(int index) {
-        GridBagConstraints constraints = new GridBagConstraints();
-        constraints.gridx = CORNER_COLS[index];
-        constraints.gridy = CORNER_ROWS[index];
-        constraints.anchor = CORNER_ANCHORS[index];
-        constraints.weightx = 1;
-        constraints.weighty = 1;
-        constraints.insets = new Insets(MARGIN, MARGIN, MARGIN, MARGIN);
-
-        return constraints;
     }
 
     /* Called by the model after each valid move: we redraw the board and the player panels */
@@ -161,7 +142,7 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
     }
 
     /* Constraints that place the Pacman player column on the left side */
-    private GridBagConstraints getColumnConstraints() {
+    private GridBagConstraints getRowConstraints() {
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.gridx = 0;
         constraints.gridy = 0;
@@ -170,6 +151,38 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
         constraints.weighty = 0;
         constraints.anchor = GridBagConstraints.CENTER;
         constraints.insets = new Insets(MARGIN, MARGIN, MARGIN, MARGIN);
+
+        return constraints;
+    }
+
+    /* Constraints that put a player panel in the corner number index */
+    private GridBagConstraints getCornerConstraints(int index) {
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = CORNER_COLS[index];
+        constraints.gridy = CORNER_ROWS[index];
+        constraints.anchor = CORNER_ANCHORS[index];
+        constraints.weightx = 1;
+        constraints.weighty = 1;
+        constraints.insets = new Insets(MARGIN, MARGIN, MARGIN, MARGIN);
+
+        return constraints;
+    }
+
+    private GridBagConstraints getBoardConstraints() {
+        GridBagConstraints constraints = new GridBagConstraints();
+
+        if (m_game.getMode() == GameMode.PACMAN) {
+            constraints.gridx = 0;
+            constraints.gridy = 1;
+            constraints.gridheight = 1;
+        } else {
+            constraints.gridx = 1;
+            constraints.gridy = 0;
+            constraints.gridheight = 2;
+        }
+
+        constraints.weightx = 0;
+        constraints.anchor = GridBagConstraints.CENTER;
 
         return constraints;
     }

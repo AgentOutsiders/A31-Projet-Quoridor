@@ -289,7 +289,7 @@ public class Game
                 {
                     this.m_isFinished = true;
                     notifyBoardUpdated();
-                    notifyGameOver("Ghosts");
+                    notifyGameOver("fantôme");
                     return true;
                 }
 
@@ -471,17 +471,17 @@ public class Game
         this.m_canEatGhosts = false;
 
         // 1 Pacman + 4 Ghosts on a 9x9 board
-        this.m_players.add(new HumanPlayer("Pacman", new Position(4, 6), PlayerRole.PACMAN));
-        this.m_players.add(new HumanPlayer("Blinky", new Position(1, 1), PlayerRole.GHOST));
-        this.m_players.add(new HumanPlayer("Inky", new Position(7, 1), PlayerRole.GHOST));
-        this.m_players.add(new HumanPlayer("Pinky", new Position(3, 2), PlayerRole.GHOST));
-        this.m_players.add(new HumanPlayer("Clyde", new Position(5, 2), PlayerRole.GHOST));
+        this.m_players.add(new HumanPlayer("Pacman", new Position(4, 4), PlayerRole.PACMAN));
+        this.m_players.add(new HumanPlayer("Blinky", new Position(4, 0), PlayerRole.GHOST));
+        this.m_players.add(new HumanPlayer("Inky", new Position(4, 8), PlayerRole.GHOST));
+        this.m_players.add(new HumanPlayer("Pinky", new Position(0, 4), PlayerRole.GHOST));
+        this.m_players.add(new HumanPlayer("Clyde", new Position(8, 4), PlayerRole.GHOST));
 
         // 4 Super Pac-Gums in the corners
-        this.m_board.addPacGum(new Position(0, 0));
-        this.m_board.addPacGum(new Position(8, 0));
-        this.m_board.addPacGum(new Position(0, 8));
-        this.m_board.addPacGum(new Position(8, 8));
+        this.m_board.addPacGum(new Position(1, 1));
+        this.m_board.addPacGum(new Position(1, 7));
+        this.m_board.addPacGum(new Position(7, 1));
+        this.m_board.addPacGum(new Position(7, 7));
 
         setupFixedPacmanWalls();
     }

@@ -3,6 +3,7 @@ package quoridor.view.components;
 import quoridor.controller.GameController;
 import quoridor.model.Game;
 import quoridor.model.GameMode;
+import quoridor.model.board.Board;
 import quoridor.model.board.Position;
 import quoridor.model.board.Wall;
 import quoridor.model.players.GoalAxis;
@@ -17,12 +18,16 @@ import java.util.Objects;
 import javax.swing.*;
 import java.awt.*;
 
+
 /* The board: cells, walls, pawns, and the help for the current player */
 public class BoardPanel extends JPanel {
 
     /* Size of a cell and space between cells, in pixels */
     private static final int CELL = 50;
     private static final int GAP = 8;
+
+    /* Number of walls placed before a Pacman game */
+    private static final int PACMAN_WALL_COUNT = 6;
 
     /* Diameter of a pawn, smaller than a cell */
     private static final int PAWN = 30;
@@ -64,13 +69,16 @@ public class BoardPanel extends JPanel {
     /* The current game to draw, given when the player starts a game */
     private Game m_game;
 
-    private boolean m_showArrows;
+    /* False on the placement page: no arrows and no hand cursor, nobody plays yet */
+    private boolean m_showArrows = true;
 
     /* The controller, to send the clicked cell or wall */
     private GameController m_controller;
 
     /* The cell under the mouse, or null if the mouse is not on a cell */
     private Position m_hoveredCell;
+
+    private boolean m_showPlacementPreview;
 
     /* The wall under the mouse, or null if the mouse is not on a corridor */
     private Wall m_hoveredWall;
@@ -334,6 +342,17 @@ public class BoardPanel extends JPanel {
             return;
         }
 
+        /* Placement page in manual mode: preview the wall if it can still be placed */
+        if (m_showPlacementPreview) {
+            Board board = m_game.getBoard();
+            if (board.getWalls().size() < PACMAN_WALL_COUNT && board.canPlaceWall(m_hoveredWall)) {
+                Color color = Theme.getCurrent().getAccent();
+                g2.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), PREVIEW_ALPHA));
+                fillWall(g2, m_hoveredWall);
+            }
+            return;
+        }
+
         /* No wall can be placed during a Pacman game */
         if(m_game.getMode() == GameMode.PACMAN) {
             return;
@@ -383,7 +402,7 @@ public class BoardPanel extends JPanel {
     /* One arrow in each cell where the current player can go, pointing away from its pawn */
     private void drawMoveArrows(Graphics2D g2) {
         /* No arrows while the computer is playing */
-        if (m_game.isBotTurn() || m_showArrows) {
+        if (m_game.isBotTurn() || !m_showArrows) {
             return;
         }
 
@@ -461,6 +480,7 @@ public class BoardPanel extends JPanel {
     /* Hand cursor when the mouse is on a cell where the current player can go */
     private void updateCursor() {
         boolean canGo = m_game != null
+                && m_showArrows
                 && !m_game.isBotTurn()
                 && m_hoveredCell != null
                 && m_game.getValidMovesForCurrentPlayer().contains(m_hoveredCell);
@@ -593,4 +613,9 @@ public class BoardPanel extends JPanel {
     public void setShowArrows(boolean showArrows) {
         this.m_showArrows = showArrows;
     }
+
+    public void setShowPlacementPreview(boolean showPlacementPreview) {
+        this.m_showPlacementPreview = showPlacementPreview;
+    }
+
 }

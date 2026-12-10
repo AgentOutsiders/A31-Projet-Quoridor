@@ -2,6 +2,7 @@ package quoridor.view.screens;
 
 import quoridor.controller.GameController;
 import quoridor.model.Game;
+import quoridor.model.GameMode;
 import quoridor.model.players.Player;
 import quoridor.view.Palette;
 import quoridor.view.Theme;
@@ -157,8 +158,14 @@ public class EndPanel extends BackgroundPanel {
         List<Player> players = game.getPlayers();
         for (int i = 0; i < players.size(); i++) {
             Player player = players.get(i);
-            PlayerInfoPanel playerPanel = new PlayerInfoPanel(player, Theme.getPawnColor(i), game);
-            m_playersGrid.add(playerPanel);
+            if(game.getMode() != GameMode.PACMAN) {
+                PlayerInfoPanel playerPanel = new PlayerInfoPanel(player, Theme.getPawnColor(i), game);
+                m_playersGrid.add(playerPanel);
+            }
+            else {
+                PlayerInfoPanel playerPanel = new PlayerInfoPanel(player, Theme.getPacmanPawnColor(i), game);
+                m_playersGrid.add(playerPanel);
+            }
         }
 
         /* The content changed: Swing must compute the layout again */

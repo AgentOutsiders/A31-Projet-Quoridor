@@ -32,7 +32,7 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
         setLayout(new GridBagLayout());
 
         m_boardPanel = new BoardPanel(m_controller);
-        m_boardPanel.setShowArrows(true);
+        m_boardPanel.setShowArrows(false);
         JPanel leftColumnPanel = createButtonColumn();
 
         GridBagConstraints mainConstraints = new GridBagConstraints();
@@ -62,21 +62,25 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
         Palette palette = Theme.getCurrent();
 
         if (m_fixedButton != null) {
+            m_boardPanel.setShowPlacementPreview(false);
             m_fixedButton.setBackground(palette.getAction());
             m_fixedButton.setForeground(palette.getTextOnButton());
         }
 
         if (m_randomButton != null) {
+            m_boardPanel.setShowPlacementPreview(false);
             m_randomButton.setBackground(palette.getAction());
             m_randomButton.setForeground(palette.getTextOnButton());
         }
 
         if (m_manualButton != null) {
+            m_boardPanel.setShowPlacementPreview(false);
             m_manualButton.setBackground(palette.getAction());
             m_manualButton.setForeground(palette.getTextOnButton());
         }
 
         if (m_startButton != null) {
+            m_boardPanel.setShowPlacementPreview(true);
             m_startButton.setBackground(palette.getAction());
             m_startButton.setForeground(palette.getTextOnButton());
         }
