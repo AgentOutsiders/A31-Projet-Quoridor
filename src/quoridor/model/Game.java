@@ -130,8 +130,7 @@ public class Game
 
     public void resetGame()
     {
-        this.m_board.clearPacgum();
-        this.m_board.clearWalls();
+        this.m_board.clear();
         this.m_players.clear();
         this.m_currentPlayerIndex = 0;
         this.m_isFinished = false;
@@ -516,7 +515,14 @@ public class Game
             if (this.m_board.canPlaceWall(candidate))
             {
                 this.m_board.addWall(candidate);
-                placed++;
+                if (isValidPacmanWallLayout())
+                {
+                    placed++;
+                }
+                else
+                {
+                    this.m_board.removeWall(candidate);
+                }
             }
         }
         notifyBoardUpdated();
@@ -529,16 +535,17 @@ public class Game
             return false;
         }
 
-        if (this.m_board.getWalls().contains(wall))
-        {
-            this.m_board.removeWall(wall);
-            notifyBoardUpdated();
-            return true;
-        }
+        clearPacmanWalls();
 
         if (this.m_board.getWalls().size() < 6 && this.m_board.canPlaceWall(wall))
         {
             this.m_board.addWall(wall);
+            if (!isValidPacmanWallLayout())
+            {
+                this.m_board.removeWall(wall);
+                return false;
+            }
+
             notifyBoardUpdated();
             return true;
         }
@@ -546,9 +553,41 @@ public class Game
         return false;
     }
 
+    private boolean isValidPacmanWallLayout()
+    {
+        Player pacman = getPacman();
+        if (pacman == null)
+        {
+            return true;
+        }
+
+        Position pacmanStart = pacman.getStartPosition();
+
+        // Check that Pacman can reach all remaining pacgums
+        for (Position pacGum : this.m_board.getPacGums())
+        {
+            if (this.m_board.getShortestPath(pacmanStart, pacGum).isEmpty())
+            {
+                return false;
+            }
+        }
+
+        // Check that no ghost is walled
+        for (Player player : this.m_players)
+        {
+            if (player.getRole() == PlayerRole.GHOST
+                    && this.m_board.getShortestPath(player.getStartPosition(), pacmanStart).isEmpty())
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public void clearPacmanWalls()
     {
-        this.m_board.clearWalls();
+        this.m_board.getWalls().clear();
         notifyBoardUpdated();
     }
 

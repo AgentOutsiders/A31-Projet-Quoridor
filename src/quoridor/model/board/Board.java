@@ -24,11 +24,9 @@ public class Board
         return this.m_size;
     }
 
-    public void clearWalls() {
+    public void clear()
+    {
         this.m_walls.clear();
-    }
-
-    public void clearPacgum() {
         this.m_pacGums.clear();
     }
 
