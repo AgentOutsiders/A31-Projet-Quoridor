@@ -535,8 +535,6 @@ public class Game
             return false;
         }
 
-        clearPacmanWalls();
-
         if (this.m_board.getWalls().size() < 6 && this.m_board.canPlaceWall(wall))
         {
             this.m_board.addWall(wall);
