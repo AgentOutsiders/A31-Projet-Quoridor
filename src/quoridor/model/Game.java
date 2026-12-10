@@ -299,6 +299,7 @@ public class Game
                 }
                 this.m_currentPlayerIndex = 0;
                 this.m_remainingSteps = 2;
+                this.m_canEatGhosts = false;
                 notifyBoardUpdated();
                 return true;
             }
@@ -410,6 +411,8 @@ public class Game
 
         if (this.m_mode == GameMode.PACMAN)
         {
+            this.m_canEatGhosts = false;
+
             // Skip eliminated ghosts
             while (getCurrentPlayer().isEliminated())
             {
