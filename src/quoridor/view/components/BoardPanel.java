@@ -2,6 +2,7 @@ package quoridor.view.components;
 
 import quoridor.controller.GameController;
 import quoridor.model.Game;
+import quoridor.model.GameMode;
 import quoridor.model.board.Position;
 import quoridor.model.board.Wall;
 import quoridor.model.players.GoalAxis;
@@ -25,6 +26,9 @@ public class BoardPanel extends JPanel {
 
     /* Diameter of a pawn, smaller than a cell */
     private static final int PAWN = 30;
+
+    /* Diameter of a pac-gum, smaller than a pawn */
+    private static final int PACGUM_PAWN = 15;
 
     /* Thickness of the outer frame and space between the board edge and the cells */
     private static final int FRAME_MARGIN = 20;
@@ -59,6 +63,8 @@ public class BoardPanel extends JPanel {
 
     /* The current game to draw, given when the player starts a game */
     private Game m_game;
+
+    private boolean m_showArrows;
 
     /* The controller, to send the clicked cell or wall */
     private GameController m_controller;
@@ -171,6 +177,7 @@ public class BoardPanel extends JPanel {
         drawBoard(g2);
         drawCells(g2);
         drawWalls(g2);
+        drawPacGums(g2);
         drawWallPreview(g2);
         drawMoveArrows(g2);
         drawPawns(g2);
@@ -178,11 +185,16 @@ public class BoardPanel extends JPanel {
 
     /* Line in two parts with the word "Arrivée" in the middle, outside the frame, along the edge that the current player must reach */
     private void drawGoalLine(Graphics2D g2) {
+        /* No goal line in Pacman mode: the players do not have to reach an edge */
+        if(m_game.getMode() == GameMode.PACMAN) {
+            return;
+        }
+
         Palette palette = Theme.getCurrent();
 
         /* The current player and its color */
         Player currentPlayer = m_game.getCurrentPlayer();
-        Color color = Theme.getPawnColor(m_game.getPlayers().indexOf(currentPlayer));
+        Color color = getPlayerColor(m_game.getPlayers().indexOf(currentPlayer));
 
         /* Its goal: a row (top or bottom) or a column (left or right), at the start or at the end */
         boolean horizontal = currentPlayer.getGoalAxis() == GoalAxis.GOAL_Y;
@@ -286,16 +298,44 @@ public class BoardPanel extends JPanel {
                 g2.setColor(Theme.getCurrent().getAccent());
             }
             else {
-                g2.setColor(Theme.getPawnColor(ownerIndex));
+                g2.setColor(getPlayerColor(ownerIndex));
             }
 
             fillWall(g2, wall);
+        }
+
+    }
+
+    private void drawPacGums(Graphics2D g2) {
+        /* Pac-gums only exist in Pacman mode */
+        if (m_game.getMode() != GameMode.PACMAN) {
+            return;
+        }
+
+        List<Position> pacGums = m_game.getBoard().getPacGums();
+        if (pacGums == null) {
+            return;
+        }
+
+        /* Shift to center the pac-gum in the cell */
+        int shift = (CELL - PACGUM_PAWN) / 2;
+        g2.setColor(Theme.getPacgumPawnColor(0));
+
+        for (Position pos : pacGums) {
+            int cellX = OFFSET + pos.getX() * (CELL + GAP);
+            int cellY = OFFSET + pos.getY() * (CELL + GAP);
+            g2.fillOval(cellX + shift, cellY + shift, PACGUM_PAWN, PACGUM_PAWN);
         }
     }
 
     /* Preview of the wall under the mouse, in the transparent color of the current player */
     private void drawWallPreview(Graphics2D g2) {
         if (m_hoveredWall == null) {
+            return;
+        }
+
+        /* No wall can be placed during a Pacman game */
+        if(m_game.getMode() == GameMode.PACMAN) {
             return;
         }
 
@@ -307,7 +347,7 @@ public class BoardPanel extends JPanel {
 
         /* Color of the current player, with transparency */
         int playerIndex = m_game.getPlayers().indexOf(currentPlayer);
-        Color color = Theme.getPawnColor(playerIndex);
+        Color color = getPlayerColor(playerIndex);
         g2.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), PREVIEW_ALPHA));
 
         fillWall(g2, m_hoveredWall);
@@ -343,13 +383,13 @@ public class BoardPanel extends JPanel {
     /* One arrow in each cell where the current player can go, pointing away from its pawn */
     private void drawMoveArrows(Graphics2D g2) {
         /* No arrows while the computer is playing */
-        if (m_game.isBotTurn()) {
+        if (m_game.isBotTurn() || m_showArrows) {
             return;
         }
 
         /* Color of the current player: transparent inside, darker outline */
         Player currentPlayer = m_game.getCurrentPlayer();
-        Color color = Theme.getPawnColor(m_game.getPlayers().indexOf(currentPlayer));
+        Color color = getPlayerColor(m_game.getPlayers().indexOf(currentPlayer));
         Color fill = new Color(color.getRed(), color.getGreen(), color.getBlue(), ARROW_ALPHA);
         Color outline = color.darker();
 
@@ -397,6 +437,12 @@ public class BoardPanel extends JPanel {
         for (int i = 0; i < players.size(); i++) {
             /* The player number i and its position on the grid */
             Player player = players.get(i);
+
+            /* A ghost eaten by Pacman is not on the board anymore */
+            if(player.isEliminated()) {
+                continue;
+            }
+
             Position position = player.getPosition();
 
             /* Top-left corner of its cell, in pixels */
@@ -407,7 +453,7 @@ public class BoardPanel extends JPanel {
             int shift = (CELL - PAWN) / 2;
 
             /* Each player has its own color */
-            g2.setColor(Theme.getPawnColor(i));
+            g2.setColor(getPlayerColor(i));
             g2.fillOval(cellX + shift, cellY + shift, PAWN, PAWN);
         }
     }
@@ -535,5 +581,16 @@ public class BoardPanel extends JPanel {
         wy = Math.max(0, Math.min(wy, size - 2));
 
         return new Wall(new Position(wx, wy), isHorizontal);
+    }
+
+    private Color getPlayerColor(int index) {
+        if(m_game.getMode() == GameMode.PACMAN) {
+            return Theme.getPacmanPawnColor(index);
+        }
+        return Theme.getPawnColor(index);
+    }
+
+    public void setShowArrows(boolean showArrows) {
+        this.m_showArrows = showArrows;
     }
 }

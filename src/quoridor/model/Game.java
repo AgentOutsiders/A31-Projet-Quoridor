@@ -500,7 +500,7 @@ public class Game
 
     public void setupRandomPacmanWalls()
     {
-        this.m_board.getWalls().clear(); // It will be broken when clear will change
+        this.m_board.getWalls().clear();
         Random random = new Random();
         int size = this.m_board.getSize();
         int placed = 0;
@@ -535,7 +535,7 @@ public class Game
             return false;
         }
 
-        this.m_board.getWalls().clear(); // It will be broken when clear will change
+        clearPacmanWalls();
 
         if (this.m_board.getWalls().size() < 6 && this.m_board.canPlaceWall(wall))
         {
@@ -584,4 +584,12 @@ public class Game
 
         return true;
     }
+
+    public void clearPacmanWalls()
+    {
+        this.m_board.getWalls().clear();
+        notifyBoardUpdated();
+    }
+
+
 }
