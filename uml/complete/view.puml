@@ -1,0 +1,305 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+skinparam style strictuml
+skinparam nodesep 30
+skinparam ranksep 40
+hide empty members
+
+' Swing parent classes, declared once outside the view package
+class JFrame
+class JPanel
+
+package view {
+
+    ' Main window: holds the pages and switches between them
+    class QuoridorWindow {
+        + {static} HOME : String
+        + {static} CONFIG : String
+        + {static} GAME : String
+        + {static} END : String
+        + {static} SETTINGS : String
+        + {static} PLACEMENT : String
+        + <<create>> QuoridorWindow(controller : GameController)
+        + showPage(name : String)
+        + applyTheme()
+        + getConfigPanel() : ConfigPanel
+        + getGamePanel() : GamePanel
+        + getEndPanel() : EndPanel
+        + getPlacementPanel() : PlacementPanel
+    }
+
+    ' All the colors of one theme, named by their role, and its background picture
+    class Palette {
+        - m_name : String
+        + <<create>> Palette(name : String, page : Color, frame : Color, board : Color, cell : Color, text : Color, textOnButton : Color, accent : Color, accentHover : Color, action : Color, actionHover : Color, unselected : Color, disabled : Color, disabledText : Color, backgroundImage : Image)
+        + getName() : String
+        + getPage() : Color
+        + getFrame() : Color
+        + getBoard() : Color
+        + getCell() : Color
+        + getText() : Color
+        + getTextOnButton() : Color
+        + getAccent() : Color
+        + getAccentHover() : Color
+        + getAction() : Color
+        + getActionHover() : Color
+        + getUnselected() : Color
+        + getDisabled() : Color
+        + getDisabledText() : Color
+        + getBackgroundImage() : Image
+    }
+
+    ' Colors and pictures of the pawns, the available themes and the current one
+    class Theme {
+        + {static} getCurrent() : Palette
+        + {static} getPalettes() : Palette[*]
+        + {static} getPawnColor(index : Integer) : Color
+        + {static} getPacmanPawnColor(index : Integer) : Color
+        + {static} getPacmanPawnImage(index : Integer) : Image
+        + {static} getPacGumColor() : Color
+        + {static} setCurrent(palette : Palette)
+        - {static} loadImage(path : String) : Image
+    }
+
+    package screens {
+
+        ' Home screen: title, play, settings and quit buttons
+        class HomePanel {
+            + <<create>> HomePanel(controller : GameController)
+            + applyTheme()
+            - createButton(buttonName : String) : JButton
+            - createLabel(labelName : String) : JLabel
+        }
+
+        ' Settings screen: choice of the theme
+        class SettingsPanel {
+            + <<create>> SettingsPanel(controller : GameController)
+            + applyTheme()
+            - updateColors(button : JToggleButton)
+            - createToggleButton(text : String) : JToggleButton
+            - createButton(text : String) : JButton
+            - createLabel(labelName : String) : JLabel
+        }
+
+        ' Configuration screen: mode, grid, walls, players, opponent and difficulty
+        class ConfigPanel {
+            + <<create>> ConfigPanel(controller : GameController)
+            + applyTheme()
+            - createSection(title : String, row : JPanel) : JPanel
+            - createToggleButton(text : String) : JToggleButton
+            - createButton(text : String) : JButton
+            - updateColors(button : JToggleButton)
+            - updateOptions()
+            + getGridSize() : Integer
+            + getWallCount() : Integer
+            + getGameMode() : GameMode
+            + getPlayerCount() : Integer
+            + isComputerOpponent() : Boolean
+            + getBotDifficulty() : BotDifficulty
+        }
+
+        ' Wall placement screen of the Pacman mode: fixed, random or manual placement
+        class PlacementPanel {
+            - {static} PACMAN_WALL_COUNT : Integer
+            + <<create>> PlacementPanel(controller : GameController)
+            + applyTheme()
+            + setGame(game : Game)
+            + onBoardUpdated()
+            + onGameOver(winnerName : String)
+            - createButtonColumn() : JPanel
+            - createButton(text : String) : JButton
+            - updateWallCounter()
+        }
+
+        ' Game screen: board in the middle and one player panel in each corner,
+        ' or a row of player panels above the board in Pacman mode
+        class GamePanel {
+            - {static} MARGIN : Integer
+            - {static} CORNER_COLS : Integer[4]
+            - {static} CORNER_ROWS : Integer[4]
+            - {static} CORNER_ANCHORS : Integer[4]
+            + <<create>> GamePanel(controller : GameController)
+            + applyTheme()
+            + setGame(game : Game)
+            + onBoardUpdated()
+            + onGameOver(winnerName : String)
+            - refreshPlayerPanels()
+            - getRowConstraints() : GridBagConstraints
+            - getCornerConstraints(index : Integer) : GridBagConstraints
+            - getBoardConstraints() : GridBagConstraints
+        }
+
+        ' End screen: the winner, the score of each player, play again or go back
+        class EndPanel {
+            - {static} GAP : Integer
+            + <<create>> EndPanel(controller : GameController)
+            + applyTheme()
+            + showResult(game : Game, winnerName : String)
+            - showClassicResult(game : Game)
+            - showPacmanResult(game : Game)
+            - createScoreFrame(title : String, lines : JPanel) : FramePanel
+            - createLinesPanel() : JPanel
+            - createScoreLine(text : String) : JLabel
+            - createButton(text : String, main : Boolean) : JButton
+        }
+    }
+
+    package components {
+
+        ' A page with the background picture of the current theme
+        class BackgroundPanel {
+            # paintComponent(g : Graphics)
+        }
+
+        ' A panel with a rounded frame in the colors of the current theme
+        class FramePanel {
+            - {static} FRAME_THICKNESS : Integer
+            - {static} PADDING : Integer
+            - {static} ARC : Integer
+            + <<create>> FramePanel(layout : LayoutManager)
+            # paintComponent(g : Graphics)
+        }
+
+        ' Draws the board, the help for the current player, and converts the mouse into cells and walls
+        class BoardPanel {
+            - {static} CELL : Integer
+            - {static} GAP : Integer
+            - {static} PACMAN_WALL_COUNT : Integer
+            - {static} PAWN : Integer
+            - {static} PICTURE : Integer
+            - {static} PAC_GUM_SIZE : Integer
+            - {static} FRAME_MARGIN : Integer
+            - {static} BOARD_MARGIN : Integer
+            - {static} GOAL_AREA : Integer
+            - {static} OFFSET : Integer
+            - {static} FRAME_ARC : Integer
+            - {static} BOARD_ARC : Integer
+            - {static} CELL_ARC : Integer
+            - {static} WALL_ARC : Integer
+            - {static} PREVIEW_ALPHA : Integer
+            - {static} GOAL_LINE : Integer
+            - {static} GOAL_TEXT : String
+            - {static} ARROW_X : Integer[7]
+            - {static} ARROW_Y : Integer[7]
+            - {static} ARROW_ALPHA : Integer
+            - m_showArrows : Boolean
+            - m_showPlacementPreview : Boolean
+            + <<create>> BoardPanel(controller : GameController)
+            + setGame(game : Game)
+            - getGridPixels() : Integer
+            # paintComponent(g : Graphics)
+            - drawGoalLine(g2 : Graphics2D)
+            - drawFrame(g2 : Graphics2D)
+            - drawBoard(g2 : Graphics2D)
+            - drawCells(g2 : Graphics2D)
+            - drawWalls(g2 : Graphics2D)
+            - drawPacGums(g2 : Graphics2D)
+            - drawWallPreview(g2 : Graphics2D)
+            - fillWall(g2 : Graphics2D, wall : Wall)
+            - drawMoveArrows(g2 : Graphics2D)
+            - drawPawns(g2 : Graphics2D)
+            - updateCursor()
+            - getCellAt(pixelX : Integer, pixelY : Integer) : Position
+            - getWallAt(pixelX : Integer, pixelY : Integer) : Wall
+            - getPlayerColor(index : Integer) : Color
+            + setShowArrows(showArrows : Boolean)
+            + setShowPlacementPreview(showPlacementPreview : Boolean)
+        }
+
+        ' Shows the information of one player, and highlights the current player
+        class PlayerInfoPanel {
+            - {static} FRAME_THICKNESS : Integer
+            - {static} HIGHLIGHT_THICKNESS : Integer
+            - {static} PADDING : Integer
+            - {static} ARC : Integer
+            - m_active : Boolean
+            + <<create>> PlayerInfoPanel(player : Player, playerColor : Color, game : Game)
+            + refresh(active : Boolean)
+            # paintComponent(g : Graphics)
+            - drawLayer(g2 : Graphics2D, color : Color, inset : Integer)
+            - createInfoLabel(text : String) : JLabel
+            - createTitleLabel(text : String) : JLabel
+        }
+
+        ' Small circle in the color of a pawn
+        class ColorDot {
+            - {static} DIAMETER : Integer
+            + <<create>> ColorDot(color : Color)
+            # paintComponent(g : Graphics)
+            - drawCircle(g2 : Graphics2D, color : Color, x : Integer, y : Integer, diameter : Integer)
+        }
+    }
+}
+
+' Inheritance from the Swing classes
+QuoridorWindow --|> JFrame
+BackgroundPanel --|> JPanel
+FramePanel --|> JPanel
+BoardPanel --|> JPanel
+PlayerInfoPanel --|> JPanel
+ColorDot --|> JPanel
+
+' The pages with a background picture
+HomePanel --|> BackgroundPanel
+SettingsPanel --|> BackgroundPanel
+ConfigPanel --|> BackgroundPanel
+PlacementPanel --|> BackgroundPanel
+GamePanel --|> BackgroundPanel
+EndPanel --|> BackgroundPanel
+
+' Window and its pages
+QuoridorWindow "1" *--> "1\n -m_homePanel" HomePanel : contains >
+QuoridorWindow "1" *--> "1\n -m_settingsPanel" SettingsPanel : contains >
+QuoridorWindow "1" *--> "1\n -m_configPanel" ConfigPanel : contains >
+QuoridorWindow "1" *--> "1\n -m_placementPanel" PlacementPanel : contains >
+QuoridorWindow "1" *--> "1\n -m_gamePanel" GamePanel : contains >
+QuoridorWindow "1" *--> "1\n -m_endPanel" EndPanel : contains >
+
+' Pages and their components
+PlacementPanel "1" *--> "1\n -m_boardPanel" BoardPanel : contains >
+GamePanel "1" *--> "1\n -m_boardPanel" BoardPanel : contains >
+GamePanel "1" *--> "*\n -m_playerInfoPanels" PlayerInfoPanel : contains >
+PlacementPanel ..> FramePanel : <<instantiate>>
+EndPanel ..> FramePanel : <<instantiate>>
+EndPanel ..> PlayerInfoPanel : <<instantiate>>
+PlayerInfoPanel ..> ColorDot : <<instantiate>>
+
+' Themes
+Theme "1" --> "1\n +{static} WOOD" Palette
+Theme "1" --> "1\n +{static} RETRO_NIGHT" Palette
+Theme "1" --> "1\n +{static} GLACIER" Palette
+Theme "1" --> "*\n -{static} PALETTES" Palette
+Theme "1" --> "1\n -{static} m_current" Palette
+
+' The pages take their colors from the theme through BackgroundPanel
+BackgroundPanel ..> Theme : <<use>>
+FramePanel ..> Theme : <<use>>
+BoardPanel ..> Theme : <<use>>
+PlayerInfoPanel ..> Theme : <<use>>
+ColorDot ..> Theme : <<use>>
+
+' Secondary relations of the view, only in the complete version
+
+' The theme creates its palettes
+Theme ..> Palette : <<instantiate>>
+
+' Each page also reads the current theme itself, not only through BackgroundPanel
+HomePanel ..> Theme : <<use>>
+SettingsPanel ..> Theme : <<use>>
+ConfigPanel ..> Theme : <<use>>
+PlacementPanel ..> Theme : <<use>>
+GamePanel ..> Theme : <<use>>
+EndPanel ..> Theme : <<use>>
+
+' The colors are read in the palette of the current theme
+HomePanel ..> Palette : <<use>>
+SettingsPanel ..> Palette : <<use>>
+ConfigPanel ..> Palette : <<use>>
+PlacementPanel ..> Palette : <<use>>
+EndPanel ..> Palette : <<use>>
+FramePanel ..> Palette : <<use>>
+BoardPanel ..> Palette : <<use>>
+PlayerInfoPanel ..> Palette : <<use>>
+
+@enduml

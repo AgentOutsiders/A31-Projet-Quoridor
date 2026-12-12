@@ -1,0 +1,53 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+skinparam style strictuml
+skinparam nodesep 30
+skinparam ranksep 40
+hide empty members
+
+' Simplified diagram: all the classes, attributes and inheritances, but only the important uses.
+' The complete diagram is ../complete/diagram.puml.
+
+!include model.puml
+!include view.puml
+!include controller.puml
+
+' Entry point: creates the controller and the window
+class Main {
+    + {static} main(args : String[*])
+}
+
+Main ..> GameController : <<instantiate>>
+Main ..> QuoridorWindow : <<instantiate>>
+
+' Controller -> view: switches the pages and changes the theme
+GameController "1" o--> "1\n -m_quoridorWindow" QuoridorWindow : controls >
+GameController ..> Theme : <<call>>
+
+' Controller -> model: creates the game after the configuration, then plays it
+' Position (memo): the model is drawn on the right of the controller
+GameController "1" o-right-> "0..1\n -m_game" Game : creates >
+
+' View -> model: the screens observe the game, the components draw it
+GamePanel ..|> GameObserver
+PlacementPanel ..|> GameObserver
+GamePanel "1" o--> "0..1\n -m_game" Game : displays >
+PlacementPanel "1" o--> "0..1\n -m_game" Game : displays >
+BoardPanel "*" o--> "0..1\n -m_game" Game : draws >
+BoardPanel "*" --> "0..1\n -m_hoveredCell" Position : under the mouse >
+BoardPanel "*" --> "0..1\n -m_hoveredWall" Wall : under the mouse >
+PlayerInfoPanel "*" o--> "1\n -m_game" Game : reads >
+PlayerInfoPanel "*" o--> "1\n -m_player" Player : shows >
+EndPanel ..> Game : <<use>>
+
+' View -> controller: the view sends the user actions to the controller
+HomePanel ..> GameController : <<call>>
+SettingsPanel ..> GameController : <<call>>
+ConfigPanel ..> GameController : <<call>>
+PlacementPanel "1" o--> "1\n -m_controller" GameController : notifies >
+GamePanel "1" o--> "1\n -m_controller" GameController : notifies >
+EndPanel "1" o--> "1\n -m_controller" GameController : notifies >
+BoardPanel "*" o--> "1\n -m_controller" GameController : notifies >
+
+@enduml

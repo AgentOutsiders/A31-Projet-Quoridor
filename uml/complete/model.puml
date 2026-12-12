@@ -2,6 +2,8 @@
 skinparam classAttributeIconSize 0
 skinparam classFontStyle Bold
 skinparam style strictuml
+skinparam nodesep 30
+skinparam ranksep 40
 hide empty members
 
 package model {
@@ -24,13 +26,19 @@ package model {
         + {abstract} onGameOver(winnerName : String)
     }
 
-    ' Main class of the model: manages the game and notifies the view
+    ' Main class of the model: manages the game, classic or Pacman, and notifies the view
     class Game {
+        - {static} PACMAN_START_LIVES : Integer
+        - {static} PACMAN_TOTAL_GUMS : Integer
         - m_currentPlayerIndex : Integer
         - m_isFinished : Boolean
         - m_wallsPerPlayer : Integer
         - m_playerCount : Integer
         - m_computerOpponent : Boolean
+        - m_pacmanLives : Integer
+        - m_eatenPacGums : Integer
+        - m_remainingSteps : Integer
+        - m_canEatGhosts : Boolean
         + <<create>> Game(boardSize : Integer, wallsPerPlayer : Integer, mode : GameMode, playerCount : Integer, computerOpponent : Boolean, botDifficulty : BotDifficulty)
         - initPlayers(boardSize : Integer, wallsPerPlayer : Integer)
         + addObserver(observer : GameObserver)
@@ -43,12 +51,27 @@ package model {
         + resetGame()
         + getValidMovesForCurrentPlayer() : Position[*]
         + moveCurrentPlayer(target : Position) : Boolean
+        - movePacmanMode(target : Position) : Boolean
+        - getPacman() : Player
         + placeWallForCurrentPlayer(wall : Wall) : Boolean
         + getWinner() : Player
         + isBotTurn() : Boolean
         + playBotTurn()
         - checkVictory(player : Player) : Boolean
         - nextTurn()
+        + getMode() : GameMode
+        + getPacmanLives() : Integer
+        + getEatenPacGums() : Integer
+        + getRemainingSteps() : Integer
+        - initPacmanMode()
+        + setupFixedPacmanWalls()
+        + setupRandomPacmanWalls()
+        + togglePacmanPlacementWall(wall : Wall) : Boolean
+        - isValidPacmanWallLayout() : Boolean
+        + clearPacmanWalls()
+        + getTimesPacmanEaten() : Integer
+        + getTotalPacGums() : Integer
+        + isPacmanWinner() : Boolean
     }
 
     package board {
@@ -80,7 +103,7 @@ package model {
             + hashCode() : Integer
         }
 
-        ' Game board, with the breadth-first search (BFS) for the paths
+        ' Game board: walls, pac-gums, and the breadth-first search (BFS) for the paths
         class Board {
             - m_size : Integer
             + <<create>> Board(size : Integer)
@@ -98,6 +121,12 @@ package model {
             + getShortestPath(start : Position, exactTarget : Position) : Position[*]
             - findShortestPath(start : Position, goalCondition : Predicate) : Position[*]
             + hasPathToGoal(player : Player) : Boolean
+            + getPacGums() : Position[*]
+            + addPacGum(pos : Position)
+            + removePacGum(pos : Position) : Boolean
+            + hasPacGum(pos : Position) : Boolean
+            + hasLineOfSight(from : Position, to : Position) : Boolean
+            + getPacmanValidSteps(current : Position, blockedPositions : Position[*]) : Position[*]
         }
     }
 
@@ -109,13 +138,27 @@ package model {
             GOAL_Y
         }
 
+        ' Role of a player: classic game, or Pacman and ghosts in Pacman mode
+        enum PlayerRole <<enumerate>> {
+            CLASSIC
+            PACMAN
+            GHOST
+        }
+
         abstract class Player <<abstract>> {
             - m_name : String
             - m_remainingWalls : Integer
-            - m_initialWalls : Integer
             - m_moveCount : Integer
             - m_goalCoordinate : Integer
+            - m_isEliminated : Boolean
+            - m_initialWalls : Integer
             + <<create>> Player(name : String, startPos : Position, remainingWalls : Integer, goalCoordinate : Integer, goalAxis : GoalAxis)
+            + <<create>> Player(name : String, startPos : Position, role : PlayerRole)
+            + resetPosition()
+            + getStartPosition() : Position
+            + getRole() : PlayerRole
+            + isEliminated() : Boolean
+            + setEliminated(eliminated : Boolean)
             + getName() : String
             + getPosition() : Position
             + setPosition(position : Position)
@@ -132,6 +175,7 @@ package model {
 
         class HumanPlayer extends Player {
             + <<create>> HumanPlayer(name : String, startPos : Position, remainingWalls : Integer, goalCoordinate : Integer, goalAxis : GoalAxis)
+            + <<create>> HumanPlayer(name : String, startPos : Position, role : PlayerRole)
             + isBot() : Boolean
         }
 
@@ -142,43 +186,82 @@ package model {
             + isBot() : Boolean
         }
 
-        ' Strategy pattern for the levels of the computer (E1, E2, E3)
+        ' Strategy pattern for the levels of the computer
         interface BotStrategy <<interface>> {
             + {abstract} executeTurn(bot : BotPlayer, game : Game)
         }
 
+        ' Easy level: a random wall or a random move
         class RandomBotStrategy implements BotStrategy {
             + <<create>> RandomBotStrategy()
             + executeTurn(bot : BotPlayer, game : Game)
         }
 
+        ' Hard level: follows the shortest path and blocks the opponent with walls
         class ShortestPathBotStrategy implements BotStrategy {
             + <<create>> ShortestPathBotStrategy()
             + executeTurn(bot : BotPlayer, game : Game)
+            - findBestMove(bot : BotPlayer, game : Game) : Position
+            - findBestWall(bot : BotPlayer, opponent : Player, game : Game, currentMyDist : Integer, currentOppDist : Integer) : Wall
+            - getOpponent(bot : BotPlayer, game : Game) : Player
         }
     }
-
-    ' Relations inside the model
-    Game "1" *--> "1\n -m_board" Board : manages >
-    Game "1" *--> "2..4\n -m_players" Player : includes >
-    Game "1" *--> "1\n -m_mode" GameMode : has >
-    Game "1" *--> "1\n -m_botDifficulty" BotDifficulty : has >
-    Game "1" o--> "*\n -m_observers" GameObserver : notifies >
-    Game ..> HumanPlayer : <<instantiate>>
-    Game ..> BotPlayer : <<instantiate>>
-    Game ..> RandomBotStrategy : <<instantiate>>
-    Game ..> ShortestPathBotStrategy : <<instantiate>>
-
-    Wall "1" *--> "1\n -m_position" Position : is anchored at >
-    Wall "*" --> "0..1\n -m_owner" Player : placed by >
-    Board "1" *--> "*\n -m_walls" Wall : contains >
-    Board "1" *--> "*\n -m_pacGums" Position : contains >
-    Board ..> Player : <<use>>
-
-    Player "1" *--> "1\n -m_position" Position : is located at >
-    Player "1" *--> "1\n -m_goalAxis" GoalAxis : has >
-    BotPlayer "1" o--> "0..1\n -m_strategy" BotStrategy : uses >
-    BotPlayer ..> Game : <<use>>
 }
+
+' Relations inside the model
+Game "1" *--> "1\n -m_board" Board : manages >
+Game "1" *--> "2..5\n -m_players" Player : includes >
+Game "1" --> "1\n -m_mode" GameMode : is played in >
+Game "1" --> "1\n -m_botDifficulty" BotDifficulty : has >
+Game "1" o--> "*\n -m_observers" GameObserver : notifies >
+Board "1" *--> "*\n -m_walls" Wall : contains >
+Board "1" *--> "*\n -m_pacGums" Position : contains >
+Wall "1" *--> "1\n -m_position" Position : is anchored at >
+Wall "*" --> "0..1\n -m_owner" Player : placed by >
+Player "*" --> "1\n -m_position" Position : is located at >
+Player "*" --> "1\n -m_startPosition" Position : starts at >
+Player "*" --> "1\n -m_goalAxis" GoalAxis : has >
+Player "*" --> "1\n -m_role" PlayerRole : plays as >
+BotPlayer "1" o--> "0..1\n -m_strategy" BotStrategy : uses >
+BotStrategy ..> BotPlayer : <<use>>
+BotStrategy ..> Game : <<use>>
+
+' Secondary relations of the model, only in the complete version
+
+' The game creates the players, their strategy, the walls and the positions
+Game ..> HumanPlayer : <<instantiate>>
+Game ..> BotPlayer : <<instantiate>>
+Game ..> BotStrategy : <<use>>
+Game ..> RandomBotStrategy : <<instantiate>>
+Game ..> ShortestPathBotStrategy : <<instantiate>>
+Game ..> Position : <<instantiate>>
+Game ..> Wall : <<instantiate>>
+Game ..> GoalAxis : <<use>>
+Game ..> PlayerRole : <<use>>
+
+' The board computes the paths and the moves
+Board ..> Position : <<instantiate>>
+Board ..> Player : <<use>>
+Board ..> GoalAxis : <<use>>
+
+' The players receive these types in their constructors
+HumanPlayer ..> Position : <<use>>
+HumanPlayer ..> GoalAxis : <<use>>
+HumanPlayer ..> PlayerRole : <<use>>
+BotPlayer ..> Position : <<use>>
+BotPlayer ..> GoalAxis : <<use>>
+BotPlayer ..> Game : <<use>>
+
+' The strategies play for the computer
+RandomBotStrategy ..> BotPlayer : <<use>>
+RandomBotStrategy ..> Game : <<use>>
+RandomBotStrategy ..> Position : <<instantiate>>
+RandomBotStrategy ..> Wall : <<instantiate>>
+ShortestPathBotStrategy ..> BotPlayer : <<use>>
+ShortestPathBotStrategy ..> Game : <<use>>
+ShortestPathBotStrategy ..> Board : <<use>>
+ShortestPathBotStrategy ..> Player : <<use>>
+ShortestPathBotStrategy ..> Position : <<instantiate>>
+ShortestPathBotStrategy ..> Wall : <<instantiate>>
 
 @enduml

@@ -2,6 +2,8 @@
 skinparam classAttributeIconSize 0
 skinparam classFontStyle Bold
 skinparam style strictuml
+skinparam nodesep 30
+skinparam ranksep 40
 hide empty members
 
 package controller {
@@ -9,6 +11,8 @@ package controller {
     ' Receives the actions of the player, creates and updates the game, and switches pages
     class GameController {
         - {static} BOT_DELAY : Integer
+        - m_isPlacingWalls : Boolean
+        - m_isManualPlacement : Boolean
         + setWindow(quoridorWindow : QuoridorWindow)
         + play()
         + quit()
@@ -18,8 +22,12 @@ package controller {
         + startGame()
         + onCellClicked(position : Position)
         + onWallClicked(wall : Wall)
-        + endGame()
+        + endGame(winnerName : String)
         - playBotTurnLater()
+        + onFixedWallsClicked()
+        + onRandomWallsClicked()
+        + onManualWallsClicked()
+        + showGameScreen()
     }
 }
 
