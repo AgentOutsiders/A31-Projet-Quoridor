@@ -54,7 +54,7 @@ public class Theme {
             loadImage("/images/wood_background.jpeg")
     );
 
-    /* Retro night theme: deep purple like an old arcade room, neon pink accent */
+    /* Retro night theme: dark purple with a pink accent */
     public static final Palette RETRO_NIGHT = new Palette(
             "Nuit rétro",
             new Color(0x1A, 0x0F, 0x2E),   /* page */
@@ -73,7 +73,7 @@ public class Theme {
             loadImage("/images/retro_background.jpeg")
     );
 
-    /* Glacier theme: snow white corridors and icy blue cells, steel blue frame like the fir trees in the fog */
+    /* Glacier theme: white and light blue, with a dark blue frame */
     public static final Palette GLACIER = new Palette(
             "Glacier",
             new Color(0xE6, 0xF0, 0xF8),   /* page */
@@ -101,7 +101,7 @@ public class Theme {
     public static Palette getCurrent() { return m_current; }
     public static Palette[] getPalettes() { return PALETTES; }
 
-    /* Color of the pawn of the player number index */
+    /* Color of the pawn of the player number index, or black */
     public static Color getPawnColor(int index) {
         if (index >= 0 && index < PAWN_COLORS.length) {
             return PAWN_COLORS[index];
@@ -125,7 +125,6 @@ public class Theme {
         return null;
     }
 
-    /* Color of the pac-gums */
     public static Color getPacGumColor() {
         return PAC_GUM_COLOR;
     }

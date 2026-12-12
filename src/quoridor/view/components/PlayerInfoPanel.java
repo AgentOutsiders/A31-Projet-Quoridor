@@ -76,8 +76,7 @@ public class PlayerInfoPanel extends JPanel {
         header.add(m_playerName);
         header.add(new ColorDot(m_playerColor));
 
-        /* The lines of information, one under the other: three in classic mode,
-           three for Pacman and one for a ghost in Pacman mode */
+        /* The lines of information, one under the other */
         JPanel infoContainer = new JPanel(new GridLayout(0, 1));
         infoContainer.setOpaque(false);
         if (m_game.getMode() == GameMode.PACMAN) {
@@ -147,7 +146,7 @@ public class PlayerInfoPanel extends JPanel {
         g2.fillRoundRect(inset, inset, getWidth() - 2 * inset, getHeight() - 2 * inset, arc, arc);
     }
 
-    /* Creates a line of information and the colors are read once because the panels are created again at each game */
+    /* Creates a line of information with the colors of the current theme */
     private JLabel createInfoLabel(String text) {
         JLabel label = new JLabel(text);
         label.setOpaque(true);

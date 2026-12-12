@@ -83,13 +83,10 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
         List<Player> players = m_game.getPlayers();
 
         if (m_game.getMode() == GameMode.PACMAN) {
-            /* Create a single-row panel with spacing between player panels */
             m_rowPanel = new JPanel(new GridLayout(1, 0, MARGIN, 0));
 
-            /* Make the row transparent */
             m_rowPanel.setOpaque(false);
 
-            /* Create one panel per player, add it to the row and keep it in the list */
             for (int i = 0; i < players.size(); i++) {
                 Player player = players.get(i);
                 PlayerInfoPanel playerPanel = new PlayerInfoPanel(player, Theme.getPacmanPawnColor(i), game);
@@ -97,7 +94,6 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
                 m_playerInfoPanels.add(playerPanel);
             }
 
-            /* Add the row to the page with its constraints */
             add(m_rowPanel, getRowConstraints());
         } else {
             /* Create one panel per player and add it in its corner */

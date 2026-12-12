@@ -9,10 +9,10 @@ public class Wall
     private final Position m_position;
     private final boolean m_isHorizontal;
 
-    /* Player who placed the wall, null if not placed yet */
+    /* Player who placed the wall, null for a Pacman wall or a wall not placed yet */
     private final Player m_owner;
 
-    /* Wall without owner, used by the view to say where the player wants a wall */
+    /* Wall without owner, used by the view, the computer and the Pacman mode */
     public Wall(Position position, boolean isHorizontal)
     {
         this(position, isHorizontal, null);
@@ -48,7 +48,7 @@ public class Wall
 
         if (this.m_isHorizontal)
         {
-            /* Horizontal wall blocks vertical moves (Up <-> Down) on column wx or wx + 1 */
+            /* Horizontal wall blocks vertical moves on column wx or wx + 1 */
             boolean sameColumn = (from.getX() == to.getX())
                     && (from.getX() == wx || from.getX() == wx + 1);
             boolean crossesWallLine = (from.getY() == wy && to.getY() == wy + 1)
@@ -57,7 +57,7 @@ public class Wall
         }
         else
         {
-            /* Vertical wall blocks horizontal moves (Left <-> Right) on row wy or wy + 1 */
+            /* Vertical wall blocks horizontal moves on row wy or wy + 1 */
             boolean sameRow = (from.getY() == to.getY())
                     && (from.getY() == wy || from.getY() == wy + 1);
             boolean crossesWallColumn = (from.getX() == wx && to.getX() == wx + 1)

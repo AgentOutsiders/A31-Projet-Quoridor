@@ -41,7 +41,7 @@ public class ShortestPathBotStrategy implements BotStrategy
             }
         }
 
-        // Move to the valid cell that minimizes remaining BFS distance
+        // Move to the valid cell that is the closest to the goal
         Position bestMove = findBestMove(bot, game);
         if (bestMove != null)
         {

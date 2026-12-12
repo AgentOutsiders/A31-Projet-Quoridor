@@ -34,7 +34,7 @@ public class RandomBotStrategy implements BotStrategy
             }
         }
 
-        // Otherwise (or if random wall placement failed), move randomly
+        // Otherwise, or if the wall was not placed, the bot moves at random
         List<Position> validMoves = game.getValidMovesForCurrentPlayer();
         if (!validMoves.isEmpty())
         {

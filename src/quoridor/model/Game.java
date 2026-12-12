@@ -52,7 +52,7 @@ public class Game
     {
         int middle = boardSize / 2;
 
-        // Player 1 (Bottom): Starts at (middle, size - 1), goal is row 0
+        // Player 1 starts at the bottom and must reach the top row
         Position p1Pos = new Position(middle, boardSize - 1);
         this.m_players.add(new HumanPlayer("Joueur 1", p1Pos, wallsPerPlayer, 0, GoalAxis.GOAL_Y));
 
@@ -149,7 +149,6 @@ public class Game
         notifyBoardUpdated();
     }
 
-    // Returns all valid destination cells for the current player
     public List<Position> getValidMovesForCurrentPlayer()
     {
         if (this.m_isFinished)
@@ -164,7 +163,7 @@ public class Game
             Set<Position> blocked = new HashSet<>();
             if (current.getRole() == PlayerRole.PACMAN && !this.m_canEatGhosts)
             {
-                // Pacman cannot pass through ghosts unless he just ate a Super Pac-Gum
+                // Pacman cannot pass through ghosts unless he just ate a pac-gum
                 for (Player player : this.m_players)
                 {
                     if (player.getRole() == PlayerRole.GHOST && !player.isEliminated())
@@ -176,7 +175,7 @@ public class Game
 
             else if (current.getRole() == PlayerRole.GHOST)
             {
-                // Ghosts cannot land on other active ghosts or on Pac-Gums
+                // Ghosts cannot land on other active ghosts or on pac-gums
                 for (Player player : this.m_players)
                 {
                     if (player != current && player.getRole() == PlayerRole.GHOST && !player.isEliminated())
@@ -201,7 +200,6 @@ public class Game
         return this.m_board.getValidMoves(current.getPosition(), occupied);
     }
 
-    // Moves the current player to a target position if valid
     public boolean moveCurrentPlayer(Position target)
     {
         if (this.m_isFinished || target == null)
@@ -330,7 +328,7 @@ public class Game
         return null;
     }
 
-    // Places a wall for the current player if valid (no overlap and doesn't trap anyone)
+    // The wall must not overlap another wall or close in a player
     public boolean placeWallForCurrentPlayer(Wall wall)
     {
         if (this.m_isFinished || this.m_mode == GameMode.PACMAN)
@@ -371,7 +369,6 @@ public class Game
             return false;
         }
 
-        // Valid wall placement
         current.decrementWalls();
         nextTurn();
         notifyBoardUpdated();
@@ -469,14 +466,14 @@ public class Game
         this.m_remainingSteps = 2;
         this.m_canEatGhosts = false;
 
-        // 1 Pacman + 4 Ghosts on a 9x9 board
+        // One Pacman and four ghosts on a 9 by 9 board
         this.m_players.add(new HumanPlayer("Pacman", new Position(4, 4), PlayerRole.PACMAN));
         this.m_players.add(new HumanPlayer("Blinky", new Position(4, 0), PlayerRole.GHOST));
         this.m_players.add(new HumanPlayer("Inky", new Position(4, 8), PlayerRole.GHOST));
         this.m_players.add(new HumanPlayer("Pinky", new Position(0, 4), PlayerRole.GHOST));
         this.m_players.add(new HumanPlayer("Clyde", new Position(8, 4), PlayerRole.GHOST));
 
-        // 4 Super Pac-Gums in the corners
+        // Four pac-gums near the corners
         this.m_board.addPacGum(new Position(1, 1));
         this.m_board.addPacGum(new Position(1, 7));
         this.m_board.addPacGum(new Position(7, 1));
@@ -560,7 +557,7 @@ public class Game
 
         Position pacmanStart = pacman.getStartPosition();
 
-        // Check that Pacman can reach all remaining pacgums
+        // Pacman must be able to reach every pac-gum
         for (Position pacGum : this.m_board.getPacGums())
         {
             if (this.m_board.getShortestPath(pacmanStart, pacGum).isEmpty())
@@ -569,7 +566,7 @@ public class Game
             }
         }
 
-        // Check that no ghost is walled
+        // Each ghost must be able to reach the start cell of Pacman
         for (Player player : this.m_players)
         {
             if (player.getRole() == PlayerRole.GHOST

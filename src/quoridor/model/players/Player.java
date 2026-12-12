@@ -2,7 +2,7 @@ package quoridor.model.players;
 
 import quoridor.model.board.Position;
 
-/* A player of the game, human or computer: its pawn, its walls and its goal */
+/* A player of the game: its pawn, its walls, its goal and its role */
 public abstract class Player
 {
     /* Name shown in the interface */
@@ -29,7 +29,6 @@ public abstract class Player
     private boolean m_isEliminated;
     private final int m_initialWalls;
 
-    // Constructor for Classic mode
     public Player(String name, Position startPos, int remainingWalls, int goalCoordinate, GoalAxis goalAxis)
     {
         this.m_name = name;
@@ -44,7 +43,7 @@ public abstract class Player
         this.m_isEliminated = false;
     }
 
-    // Overloaded constructor for Pacman mode (Pacman or Ghost)
+    // Constructor for Pacman mode, for Pacman or a ghost
     public Player(String name, Position startPos, PlayerRole role)
     {
         this.m_name = name;
@@ -85,13 +84,11 @@ public abstract class Player
         this.m_isEliminated = eliminated;
     }
 
-    /* Name of the player */
     public String getName()
     {
         return this.m_name;
     }
 
-    /* Cell where the pawn is */
     public Position getPosition()
     {
         return this.m_position;
@@ -103,13 +100,11 @@ public abstract class Player
         this.m_position = position;
     }
 
-    /* Number of walls the player can still place */
     public int getRemainingWalls()
     {
         return this.m_remainingWalls;
     }
 
-    /* Number of walls the player has already placed */
     public int getPlacedWalls()
     {
         return this.m_initialWalls - this.m_remainingWalls;
@@ -124,7 +119,6 @@ public abstract class Player
         }
     }
 
-    /* Number of moves of the pawn since the start of the game */
     public int getMoveCount()
     {
         return this.m_moveCount;
@@ -136,13 +130,11 @@ public abstract class Player
         this.m_moveCount++;
     }
 
-    /* Row or column that the pawn must reach to win */
     public int getGoalCoordinate()
     {
         return this.m_goalCoordinate;
     }
 
-    /* Tells if the goal is a row or a column */
     public GoalAxis getGoalAxis()
     {
         return this.m_goalAxis;
@@ -158,6 +150,6 @@ public abstract class Player
         return this.m_position.getY() == this.m_goalCoordinate;
     }
 
-    /* Abstract method to know if the player is a computer or a human */
+    /* Tells if the player is a computer or a human */
     public abstract boolean isBot();
 }

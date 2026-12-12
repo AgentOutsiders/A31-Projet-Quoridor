@@ -45,7 +45,7 @@ public class BoardPanel extends JPanel {
     /* Space around the frame, where the goal of the current player is drawn */
     private static final int GOAL_AREA = 28;
 
-    /* Position of the first cell : the grid is shifted by the goal area and both margins */
+    /* Position of the first cell: the grid is shifted by the goal area and both margins */
     private static final int OFFSET = GOAL_AREA + FRAME_MARGIN + BOARD_MARGIN;
 
     /* Roundness of the corners */
@@ -194,7 +194,7 @@ public class BoardPanel extends JPanel {
         drawMoveArrows(g2);
     }
 
-    /* Line in two parts with the word "Arrivée" in the middle, outside the frame, along the edge that the current player must reach */
+    /* Goal line of the current player, with the word "Arrivée" in the middle */
     private void drawGoalLine(Graphics2D g2) {
         /* No goal line in Pacman mode: the players do not have to reach an edge */
         if (m_game.getMode() == GameMode.PACMAN) {
@@ -203,11 +203,10 @@ public class BoardPanel extends JPanel {
 
         Palette palette = Theme.getCurrent();
 
-        /* The current player and its color */
         Player currentPlayer = m_game.getCurrentPlayer();
         Color color = getPlayerColor(m_game.getPlayers().indexOf(currentPlayer));
 
-        /* Its goal: a row (top or bottom) or a column (left or right), at the start or at the end */
+        /* Its goal is a row or a column, on one side of the grid */
         boolean horizontal = currentPlayer.getGoalAxis() == GoalAxis.GOAL_Y;
         boolean atStart = currentPlayer.getGoalCoordinate() == 0;
 
@@ -397,7 +396,7 @@ public class BoardPanel extends JPanel {
 
     /* One arrow in each cell where the current player can go, pointing away from its pawn */
     private void drawMoveArrows(Graphics2D g2) {
-        /* No arrows while the computer is playing */
+        /* No arrows while the computer plays or on the placement page */
         if (m_game.isBotTurn() || !m_showArrows) {
             return;
         }
@@ -444,12 +443,11 @@ public class BoardPanel extends JPanel {
         }
     }
 
-    /* Pawns: one circle per player, centered in its cell */
+    /* Pawns: one per player, centered in its cell */
     private void drawPawns(Graphics2D g2) {
         List<Player> players = m_game.getPlayers();
 
         for (int i = 0; i < players.size(); i++) {
-            /* The player number i and its position on the grid */
             Player player = players.get(i);
 
             /* A ghost eaten by Pacman is not on the board anymore */
@@ -512,7 +510,7 @@ public class BoardPanel extends JPanel {
             return null;
         }
 
-        /* Number of the column and the row (one cell + one corridor = CELL + GAP pixels) */
+        /* Number of the column and of the row, a cell with its corridor is CELL + GAP pixels */
         int column = gridX / (CELL + GAP);
         int row = gridY / (CELL + GAP);
 
@@ -540,7 +538,6 @@ public class BoardPanel extends JPanel {
             return null;
         }
 
-        /* Pixels from the top-left corner of the grid, without the margins */
         int gridX = pixelX - OFFSET;
         int gridY = pixelY - OFFSET;
 

@@ -60,7 +60,7 @@ public class Board
         this.m_walls.remove(wall);
     }
 
-    // Checks if a wall can be placed (no overlap with existing walls)
+    // Checks that the wall is inside the board and does not overlap another wall
     public boolean canPlaceWall(Wall newWall)
     {
         if (newWall == null)
@@ -85,7 +85,7 @@ public class Board
         return true;
     }
 
-    // Checks if there is a wall blocking the passage between two adjacent positions
+    // True when no wall blocks the move between two cells side by side
     public boolean canPass(Position from, Position to)
     {
         if (!isInside(from) || !isInside(to) || !from.isAdjacentTo(to))
@@ -103,7 +103,7 @@ public class Board
         return true;
     }
 
-    // Retrieves accessible neighboring positions (no wall, within bounds)
+    // Gives the cells next to the current one that a pawn can reach
     public List<Position> getAccessibleNeighbors(Position current)
     {
         List<Position> neighbors = new ArrayList<>();
@@ -113,10 +113,10 @@ public class Board
         }
 
         Position[] directions = {
-                new Position(current.getX(), current.getY() - 1), // Up
-                new Position(current.getX(), current.getY() + 1), // Down
-                new Position(current.getX() - 1, current.getY()), // Left
-                new Position(current.getX() + 1, current.getY())  // Right
+                new Position(current.getX(), current.getY() - 1),
+                new Position(current.getX(), current.getY() + 1),
+                new Position(current.getX() - 1, current.getY()),
+                new Position(current.getX() + 1, current.getY())
         };
 
         for (Position target : directions)
@@ -130,7 +130,7 @@ public class Board
         return neighbors;
     }
 
-    // Retrieves all valid destination cells for a pawn
+    // Gives all the cells where a pawn can go, jumps included
     public List<Position> getValidMoves(Position current, Set<Position> occupiedPositions)
     {
         List<Position> validMoves = new ArrayList<>();
@@ -140,10 +140,10 @@ public class Board
         }
 
         int[][] directions = {
-                {0, -1}, // Up
-                {0, 1},  // Down
-                {-1, 0}, // Left
-                {1, 0}   // Right
+                {0, -1},
+                {0, 1},
+                {-1, 0},
+                {1, 0}
         };
 
         for (int[] dir : directions)
@@ -165,7 +165,7 @@ public class Board
             {
                 Position jumpStraight = new Position(neighbor.getX() + dx, neighbor.getY() + dy);
 
-                // Straight jump if no wall/edge behind the opponent and cell is not occupied
+                // Straight jump if there is no wall or edge behind the opponent and the cell is free
                 if (canPass(neighbor, jumpStraight) && !occupiedPositions.contains(jumpStraight))
                 {
                     validMoves.add(jumpStraight);
@@ -193,8 +193,8 @@ public class Board
         return validMoves;
     }
 
-    // PATHFINDING (BFS)
-    // Public method for an entire board edge (Classic mode & wall anti-trap check)
+    // The next methods look for the shortest path on the board
+    // Shortest path to a whole row or column of the board
     public List<Position> getShortestPath(Position start, int goalCoordinate, GoalAxis goalAxis)
     {
         return findShortestPath(start, pos ->
@@ -207,7 +207,7 @@ public class Board
         });
     }
 
-    // Overloaded method for an exact target cell (Pacman mode / chasing a target)
+    // Shortest path to one cell, used to check the Pacman walls
     public List<Position> getShortestPath(Position start, Position exactTarget)
     {
         if (exactTarget == null)
@@ -217,7 +217,7 @@ public class Board
         return findShortestPath(start, pos -> pos.equals(exactTarget));
     }
 
-    // Core BFS algorithm written ONLY ONCE
+    // Breadth-first search shared by the two methods above
     private List<Position> findShortestPath(Position start, Predicate<Position> goalCondition)
     {
         if (!isInside(start))
@@ -270,7 +270,7 @@ public class Board
         return path;
     }
 
-    // Checks if a player still has a valid path to their goal row
+    // Checks if a player can still reach its goal row or column
     public boolean hasPathToGoal(Player player)
     {
         List<Position> path = getShortestPath(player.getPosition(), player.getGoalCoordinate(), player.getGoalAxis());
@@ -278,7 +278,7 @@ public class Board
     }
 
 
-    // PACMAN MODE
+    // The next methods are only used in Pacman mode
 
     public List<Position> getPacGums()
     {
@@ -303,7 +303,7 @@ public class Board
         return this.m_pacGums.contains(pos);
     }
 
-    // Checks if two positions are aligned orthogonally with no wall in between
+    // Checks if two cells are on the same row or column with no wall between them
     public boolean hasLineOfSight(Position from, Position to)
     {
         if (!isInside(from) || !isInside(to) || from.equals(to))
@@ -342,7 +342,7 @@ public class Board
         return false;
     }
 
-    // Retrieves valid moves in Pacman mode (no pawn jumping, excludes blocked cells)
+    // Gives the moves in Pacman mode, without jumps and without the blocked cells
     public List<Position> getPacmanValidSteps(Position current, Set<Position> blockedPositions)
     {
         List<Position> validSteps = new ArrayList<>();

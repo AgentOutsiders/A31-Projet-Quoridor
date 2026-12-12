@@ -102,7 +102,7 @@ public class GameController {
         }
     }
 
-    /* Called when the player clicks on a corridor: places or removes a wall in manual placement, places a wall during the game */
+    /* Called when the player clicks on a corridor to place or remove a wall */
     public void onWallClicked(Wall wall) {
         /* On the placement page, only the manual placement can change the walls */
         if (m_isPlacingWalls) {
@@ -158,7 +158,7 @@ public class GameController {
         this.m_game.clearPacmanWalls();
     }
 
-    /* Shows the game page: called at the start of a classic game, or after the walls are placed in Pacman mode */
+    /* Shows the game page when the game can start */
     public void showGameScreen() {
         /* The game page observes the game, to redraw the board after each move */
         GamePanel gamePanel = m_quoridorWindow.getGamePanel();
@@ -166,7 +166,6 @@ public class GameController {
 
         m_isPlacingWalls = false;
 
-        /* We give the game to the game page, then we show it */
         gamePanel.setGame(this.m_game);
         m_quoridorWindow.showPage(QuoridorWindow.GAME);
     }

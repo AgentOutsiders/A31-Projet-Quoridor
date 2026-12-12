@@ -23,7 +23,7 @@ public class Position
         return this.m_y;
     }
 
-    // Checks if two positions are orthogonally (in + form) adjacent (distance of 1)
+    // Checks if the two positions are next to each other on a row or a column
     public boolean isAdjacentTo(Position other)
     {
         if (other == null)
@@ -35,7 +35,7 @@ public class Position
         return (dx + dy) == 1;
     }
 
-    // Change equals so 2 Position objects with the same x and y are considered equal
+    // Two positions with the same x and y are equal
     @Override
     public boolean equals(Object obj)
     {
@@ -51,7 +51,7 @@ public class Position
         return this.m_x == other.m_x && this.m_y == other.m_y;
     }
 
-    // Change hashCode so 2 Position objects with the same x and y have the same hash code bc hashset use hashcode
+    // Same rule as equals, because HashSet uses hashCode
     @Override
     public int hashCode()
     {

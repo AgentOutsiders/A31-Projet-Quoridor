@@ -46,7 +46,7 @@ public class EndPanel extends BackgroundPanel {
 
         setLayout(new GridBagLayout());
 
-        /* Winner title, in a wood frame */
+        /* Winner title, in a frame */
         m_winnerLabel = new JLabel("Partie terminée");
         m_winnerLabel.setFont(WINNER_FONT);
         m_winnerLabel.setHorizontalAlignment(SwingConstants.CENTER);
@@ -88,7 +88,6 @@ public class EndPanel extends BackgroundPanel {
         m_restartButton.addActionListener(e -> m_controller.startGame());
         m_menuButton.addActionListener(e -> m_controller.goHome());
 
-        /* Colors of the current theme */
         applyTheme();
     }
 
@@ -179,7 +178,7 @@ public class EndPanel extends BackgroundPanel {
         m_resultPanel.add(ghostRow, BorderLayout.CENTER);
     }
 
-    /* Creates a wood frame with a title on top and the score lines under it */
+    /* Creates a frame with a title on top and the score lines under it */
     private FramePanel createScoreFrame(String title, JPanel lines) {
         FramePanel frame = new FramePanel(new BorderLayout(0, 8));
 
@@ -199,7 +198,7 @@ public class EndPanel extends BackgroundPanel {
         return lines;
     }
 
-    /* Creates a centered line of score, the color is read once because the results are created again at each game */
+    /* Creates a centered score line with the color of the current theme */
     private JLabel createScoreLine(String text) {
         JLabel label = new JLabel(text, SwingConstants.CENTER);
         label.setFont(SCORE_LINE_FONT);
@@ -214,13 +213,13 @@ public class EndPanel extends BackgroundPanel {
         button.setPreferredSize(new Dimension(120, 50));
         button.setFont(new Font("SansSerif", Font.BOLD, 18));
 
-        /* Remove default Swing focus and border styling */
+        /* To remove the default Swing style */
         button.setFocusPainted(false);
         button.setBorderPainted(false);
         button.setContentAreaFilled(false);
         button.setOpaque(true);
 
-        /* Hand cursor on hover */
+        /* The cursor changes to a hand when you hover over it */
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         /* Hover effect: the colors are read when the mouse moves, so they follow the theme */

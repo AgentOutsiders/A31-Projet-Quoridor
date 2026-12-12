@@ -38,15 +38,12 @@ public class HomePanel extends BackgroundPanel {
         /* Normal space between the buttons */
         constraints.insets = new Insets(10, 0, 10, 0);
 
-        /* The play button */
         constraints.gridy = 1;
         add(m_playButton, constraints);
 
-        /* The settings button */
         constraints.gridy = 2;
         add(m_settingsButton,constraints);
 
-        /* The quit button */
         constraints.gridy = 3;
         add(m_quitButton, constraints);
 
@@ -55,7 +52,6 @@ public class HomePanel extends BackgroundPanel {
         m_settingsButton.addActionListener(e -> controller.openSettings());
         m_quitButton.addActionListener(e -> controller.quit());
 
-        /* Colors of the current theme */
         applyTheme();
     }
 
@@ -117,7 +113,7 @@ public class HomePanel extends BackgroundPanel {
         label.setHorizontalAlignment(SwingConstants.CENTER);
         label.setFont(new Font("SansSerif", Font.BOLD, 40));
 
-        /* To show the background */
+        /* The label paints its own background color */
         label.setOpaque(true);
         return label;
     }

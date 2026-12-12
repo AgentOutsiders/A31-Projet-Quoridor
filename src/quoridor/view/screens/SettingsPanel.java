@@ -33,7 +33,7 @@ public class SettingsPanel extends BackgroundPanel {
         m_themeLabel = new JLabel("Thème");
         m_themeLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
 
-        /* One button per theme, in a row; only one can be selected */
+        /* One button per theme, in a row, and only one can be selected */
         m_themeButtons = new ArrayList<>();
         ButtonGroup themeGroup = new ButtonGroup();
         Palette[] palettes = Theme.getPalettes();
@@ -79,7 +79,6 @@ public class SettingsPanel extends BackgroundPanel {
         constraints.insets = new Insets(0, 0, 0, 0);
         add(m_backButton, constraints);
 
-        /* Colors of the current theme */
         applyTheme();
     }
 
@@ -174,7 +173,7 @@ public class SettingsPanel extends BackgroundPanel {
         label.setHorizontalAlignment(SwingConstants.CENTER);
         label.setFont(new Font("SansSerif", Font.BOLD, 40));
 
-        /* To show the background */
+        /* The label paints its own background color */
         label.setOpaque(true);
         return label;
     }

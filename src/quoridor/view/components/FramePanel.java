@@ -6,7 +6,7 @@ import quoridor.view.Theme;
 import javax.swing.*;
 import java.awt.*;
 
-/* A panel with a rounded wooden frame, drawn with the colors of the current theme */
+/* A panel with a rounded frame, drawn with the colors of the current theme */
 public class FramePanel extends JPanel {
 
     /* Thickness of the frame and space between the frame and the content, in pixels */

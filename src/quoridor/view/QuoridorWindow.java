@@ -32,26 +32,19 @@ public class QuoridorWindow extends JFrame {
     private PlacementPanel m_placementPanel;
 
     public QuoridorWindow(GameController controller) {
-        /* For the title */
         setTitle("Quoridor");
 
-        /* For the size of the window */
         setSize(1280, 900);
 
-        /* To close the program */
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        /* To center the window */
         setLocationRelativeTo(null);
 
-        /* We create the stack of pages */
         m_cardLayout = new CardLayout();
         m_container = new JPanel(m_cardLayout);
 
-        /* We put the stack inside the window */
         setContentPane(m_container);
 
-        /* We create each page */
         m_homePanel = new HomePanel(controller);
         m_configPanel = new ConfigPanel(controller);
         m_gamePanel = new GamePanel(controller);
@@ -59,7 +52,6 @@ public class QuoridorWindow extends JFrame {
         m_settingsPanel = new SettingsPanel(controller);
         m_placementPanel = new PlacementPanel(controller);
 
-        /* We add each page with its name */
         m_container.add(m_homePanel, HOME);
         m_container.add(m_configPanel, CONFIG);
         m_container.add(m_gamePanel, GAME);
@@ -67,10 +59,8 @@ public class QuoridorWindow extends JFrame {
         m_container.add(m_settingsPanel, SETTINGS);
         m_container.add(m_placementPanel, PLACEMENT);
 
-        /* We show the home page first */
         showPage(HOME);
 
-        /* To make visible */
         setVisible(true);
     }
 
