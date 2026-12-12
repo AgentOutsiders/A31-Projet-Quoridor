@@ -15,7 +15,8 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/* Game screen: the board in the middle and one player panel in each corner */
+/* Game screen: in classic mode, the board is in the middle with one player panel in each corner.
+   In Pacman mode, the player panels are in a row above the board. */
 public class GamePanel extends BackgroundPanel implements GameObserver {
 
     /* Margin around the player panels */
@@ -26,7 +27,7 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
     private static final int[] CORNER_ROWS = {0, 0, 1, 1};
     private static final int[] CORNER_ANCHORS = {GridBagConstraints.NORTHWEST, GridBagConstraints.NORTHEAST, GridBagConstraints.SOUTHWEST, GridBagConstraints.SOUTHEAST};
 
-    /* */
+    /* The row of player panels above the board, only in Pacman mode */
     private JPanel m_rowPanel;
 
     /* The controller, to send the player's clicks */
@@ -73,7 +74,7 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
         }
         m_playerInfoPanels.clear();
 
-        /* Remove the column of the previous game */
+        /* Remove the row of the previous game */
         if (m_rowPanel != null) {
             remove(m_rowPanel);
             m_rowPanel = null;
@@ -82,13 +83,13 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
         List<Player> players = m_game.getPlayers();
 
         if (m_game.getMode() == GameMode.PACMAN) {
-            /* Create a single-column panel with spacing between player panels */
+            /* Create a single-row panel with spacing between player panels */
             m_rowPanel = new JPanel(new GridLayout(1, 0, MARGIN, 0));
 
-            /* Make the column transparent */
+            /* Make the row transparent */
             m_rowPanel.setOpaque(false);
 
-            /* Create one panel per player, add it to the column and keep it in the list */
+            /* Create one panel per player, add it to the row and keep it in the list */
             for (int i = 0; i < players.size(); i++) {
                 Player player = players.get(i);
                 PlayerInfoPanel playerPanel = new PlayerInfoPanel(player, Theme.getPacmanPawnColor(i), game);
@@ -96,10 +97,9 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
                 m_playerInfoPanels.add(playerPanel);
             }
 
-            /* Add the column to the page with its constraints */
+            /* Add the row to the page with its constraints */
             add(m_rowPanel, getRowConstraints());
-        }
-        else {
+        } else {
             /* Create one panel per player and add it in its corner */
             for (int i = 0; i < players.size(); i++) {
                 Player player = players.get(i);
@@ -141,7 +141,7 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
         }
     }
 
-    /* Constraints that place the Pacman player column on the left side */
+    /* Constraints that place the row of Pacman players at the top of the page */
     private GridBagConstraints getRowConstraints() {
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.gridx = 0;
@@ -168,6 +168,7 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
         return constraints;
     }
 
+    /* Constraints of the board: under the row in Pacman mode, in the middle column otherwise */
     private GridBagConstraints getBoardConstraints() {
         GridBagConstraints constraints = new GridBagConstraints();
 

@@ -21,6 +21,7 @@ public class GameController {
     /* True while the players place the walls in Pacman mode: the pawns cannot move */
     private boolean m_isPlacingWalls;
 
+    /* True when the player chose the manual placement: a click in a corridor adds or removes a wall */
     private boolean m_isManualPlacement;
 
     /* The window, to change the displayed page */
@@ -73,16 +74,17 @@ public class GameController {
 
         this.m_game = new Game(gridSize, wallCount, gameMode, playerCount, computerOpponent, botDifficulty);
 
-        if(gameMode == GameMode.PACMAN) {
+        if (gameMode == GameMode.PACMAN) {
             PlacementPanel placementPanel = m_quoridorWindow.getPlacementPanel();
             m_game.addObserver(placementPanel);
 
+            /* Each Pacman game starts without the manual placement */
             m_isPlacingWalls = true;
+            m_isManualPlacement = false;
 
             placementPanel.setGame(this.m_game);
             m_quoridorWindow.showPage(QuoridorWindow.PLACEMENT);
-        }
-        else {
+        } else {
             showGameScreen();
         }
     }
@@ -138,21 +140,25 @@ public class GameController {
         timer.start();
     }
 
-    public void onFixedWallsClicked()
-    {
+    /* Called when the player clicks on "Placement fixe": places the walls at fixed positions */
+    public void onFixedWallsClicked() {
+        this.m_isManualPlacement = false;
         this.m_game.setupFixedPacmanWalls();
     }
 
-    public void onRandomWallsClicked()
-    {
+    /* Called when the player clicks on "Placement aléatoire": places the walls at random positions */
+    public void onRandomWallsClicked() {
+        this.m_isManualPlacement = false;
         this.m_game.setupRandomPacmanWalls();
     }
 
+    /* Called when the player clicks on "Placement manuel": removes the walls, the player places them by clicking */
     public void onManualWallsClicked() {
         this.m_isManualPlacement = true;
         this.m_game.clearPacmanWalls();
     }
 
+    /* Shows the game page: called at the start of a classic game, or after the walls are placed in Pacman mode */
     public void showGameScreen() {
         /* The game page observes the game, to redraw the board after each move */
         GamePanel gamePanel = m_quoridorWindow.getGamePanel();

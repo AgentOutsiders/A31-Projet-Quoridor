@@ -105,5 +105,7 @@ public class QuoridorWindow extends JFrame {
     }
 
     /* To give the placement page to the controller */
-    public PlacementPanel getPlacementPanel() { return this.m_placementPanel; }
+    public PlacementPanel getPlacementPanel() {
+        return this.m_placementPanel;
+    }
 }

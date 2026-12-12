@@ -32,8 +32,11 @@ public class BoardPanel extends JPanel {
     /* Diameter of a pawn, smaller than a cell */
     private static final int PAWN = 30;
 
+    /* Size of a character picture in Pacman mode, a little smaller than a cell */
+    private static final int PICTURE = 42;
+
     /* Diameter of a pac-gum, smaller than a pawn */
-    private static final int PACGUM_PAWN = 15;
+    private static final int PAC_GUM_SIZE = 15;
 
     /* Thickness of the outer frame and space between the board edge and the cells */
     private static final int FRAME_MARGIN = 20;
@@ -78,6 +81,7 @@ public class BoardPanel extends JPanel {
     /* The cell under the mouse, or null if the mouse is not on a cell */
     private Position m_hoveredCell;
 
+    /* True on the placement page in manual mode: the wall under the mouse is previewed */
     private boolean m_showPlacementPreview;
 
     /* The wall under the mouse, or null if the mouse is not on a corridor */
@@ -97,8 +101,7 @@ public class BoardPanel extends JPanel {
                 Position cell = getCellAt(e.getX(), e.getY());
                 if (cell != null) {
                     m_controller.onCellClicked(cell);
-                }
-                else {
+                } else {
                     /* A click in a corridor places a wall */
                     Wall wall = getWallAt(e.getX(), e.getY());
                     if (wall != null) {
@@ -187,14 +190,14 @@ public class BoardPanel extends JPanel {
         drawWalls(g2);
         drawPacGums(g2);
         drawWallPreview(g2);
-        drawMoveArrows(g2);
         drawPawns(g2);
+        drawMoveArrows(g2);
     }
 
     /* Line in two parts with the word "Arrivée" in the middle, outside the frame, along the edge that the current player must reach */
     private void drawGoalLine(Graphics2D g2) {
         /* No goal line in Pacman mode: the players do not have to reach an edge */
-        if(m_game.getMode() == GameMode.PACMAN) {
+        if (m_game.getMode() == GameMode.PACMAN) {
             return;
         }
 
@@ -216,8 +219,7 @@ public class BoardPanel extends JPanel {
         int side;
         if (atStart) {
             side = center - shift;
-        }
-        else {
+        } else {
             side = center + shift;
         }
 
@@ -226,8 +228,7 @@ public class BoardPanel extends JPanel {
         if (horizontal) {
             centerX = center;
             centerY = side;
-        }
-        else {
+        } else {
             centerX = side;
             centerY = center;
         }
@@ -237,8 +238,7 @@ public class BoardPanel extends JPanel {
         if (!horizontal) {
             if (atStart) {
                 g.rotate(-Math.PI / 2, centerX, centerY);
-            }
-            else {
+            } else {
                 g.rotate(Math.PI / 2, centerX, centerY);
             }
         }
@@ -304,8 +304,7 @@ public class BoardPanel extends JPanel {
             int ownerIndex = players.indexOf(wall.getOwner());
             if (ownerIndex == -1) {
                 g2.setColor(Theme.getCurrent().getAccent());
-            }
-            else {
+            } else {
                 g2.setColor(getPlayerColor(ownerIndex));
             }
 
@@ -314,6 +313,7 @@ public class BoardPanel extends JPanel {
 
     }
 
+    /* Draws the pac-gums left on the board, as small circles in the middle of their cell */
     private void drawPacGums(Graphics2D g2) {
         /* Pac-gums only exist in Pacman mode */
         if (m_game.getMode() != GameMode.PACMAN) {
@@ -321,18 +321,15 @@ public class BoardPanel extends JPanel {
         }
 
         List<Position> pacGums = m_game.getBoard().getPacGums();
-        if (pacGums == null) {
-            return;
-        }
 
         /* Shift to center the pac-gum in the cell */
-        int shift = (CELL - PACGUM_PAWN) / 2;
+        int shift = (CELL - PAC_GUM_SIZE) / 2;
         g2.setColor(Theme.getPacGumColor());
 
         for (Position pos : pacGums) {
             int cellX = OFFSET + pos.getX() * (CELL + GAP);
             int cellY = OFFSET + pos.getY() * (CELL + GAP);
-            g2.fillOval(cellX + shift, cellY + shift, PACGUM_PAWN, PACGUM_PAWN);
+            g2.fillOval(cellX + shift, cellY + shift, PAC_GUM_SIZE, PAC_GUM_SIZE);
         }
     }
 
@@ -354,7 +351,7 @@ public class BoardPanel extends JPanel {
         }
 
         /* No wall can be placed during a Pacman game */
-        if(m_game.getMode() == GameMode.PACMAN) {
+        if (m_game.getMode() == GameMode.PACMAN) {
             return;
         }
 
@@ -387,8 +384,7 @@ public class BoardPanel extends JPanel {
             y = cellY + CELL;
             width = CELL * 2 + GAP;
             height = GAP;
-        }
-        else {
+        } else {
             /* In the corridor on the right of the anchor cell */
             x = cellX + CELL;
             y = cellY;
@@ -434,8 +430,7 @@ public class BoardPanel extends JPanel {
             /* The arrow under the mouse is opaque, to show that the cell can be clicked */
             if (target.equals(m_hoveredCell)) {
                 g.setColor(color);
-            }
-            else {
+            } else {
                 g.setColor(fill);
             }
             g.fillPolygon(ARROW_X, ARROW_Y, ARROW_X.length);
@@ -458,7 +453,7 @@ public class BoardPanel extends JPanel {
             Player player = players.get(i);
 
             /* A ghost eaten by Pacman is not on the board anymore */
-            if(player.isEliminated()) {
+            if (player.isEliminated()) {
                 continue;
             }
 
@@ -471,9 +466,19 @@ public class BoardPanel extends JPanel {
             /* Shift to center the pawn in the cell */
             int shift = (CELL - PAWN) / 2;
 
-            /* Each player has its own color */
-            g2.setColor(getPlayerColor(i));
-            g2.fillOval(cellX + shift, cellY + shift, PAWN, PAWN);
+            /* In Pacman mode, the picture of the character, otherwise a circle of the player's color */
+            Image picture = null;
+            if (m_game.getMode() == GameMode.PACMAN) {
+                picture = Theme.getPacmanPawnImage(i);
+            }
+
+            if (picture != null) {
+                int pictureShift = (CELL - PICTURE) / 2;
+                g2.drawImage(picture, cellX + pictureShift, cellY + pictureShift, PICTURE, PICTURE, null);
+            } else {
+                g2.setColor(getPlayerColor(i));
+                g2.fillOval(cellX + shift, cellY + shift, PAWN, PAWN);
+            }
         }
     }
 
@@ -487,8 +492,7 @@ public class BoardPanel extends JPanel {
 
         if (canGo) {
             setCursor(new Cursor(Cursor.HAND_CURSOR));
-        }
-        else {
+        } else {
             setCursor(Cursor.getDefaultCursor());
         }
     }
@@ -574,12 +578,10 @@ public class BoardPanel extends JPanel {
             wy = row;
             if (insideX < CELL / 2) {
                 wx = column - 1;
-            }
-            else {
+            } else {
                 wx = column;
             }
-        }
-        else {
+        } else {
             /* Corridor after the last column, or point in the margin at the bottom */
             if (column >= size - 1 || row >= size) {
                 return null;
@@ -590,8 +592,7 @@ public class BoardPanel extends JPanel {
             wx = column;
             if (insideY < CELL / 2) {
                 wy = row - 1;
-            }
-            else {
+            } else {
                 wy = row;
             }
         }
@@ -603,17 +604,20 @@ public class BoardPanel extends JPanel {
         return new Wall(new Position(wx, wy), isHorizontal);
     }
 
+    /* Color of the player number index: the Pacman colors are different from the classic ones */
     private Color getPlayerColor(int index) {
-        if(m_game.getMode() == GameMode.PACMAN) {
+        if (m_game.getMode() == GameMode.PACMAN) {
             return Theme.getPacmanPawnColor(index);
         }
         return Theme.getPawnColor(index);
     }
 
+    /* Shows or hides the move arrows and the hand cursor */
     public void setShowArrows(boolean showArrows) {
         this.m_showArrows = showArrows;
     }
 
+    /* Shows or hides the wall preview of the manual placement */
     public void setShowPlacementPreview(boolean showPlacementPreview) {
         this.m_showPlacementPreview = showPlacementPreview;
     }

@@ -39,6 +39,7 @@ public class PlayerInfoPanel extends JPanel {
     /* The player shown by this panel */
     private Player m_player;
 
+    /* The current game, to know the mode and the Pacman numbers */
     private Game m_game;
 
     /* True when it is the turn of this player */
@@ -64,7 +65,7 @@ public class PlayerInfoPanel extends JPanel {
         m_placedWalls = createInfoLabel("");
         m_numberOfMoves = createInfoLabel("");
 
-        if(m_game.getMode() == GameMode.PACMAN) {
+        if (m_game.getMode() == GameMode.PACMAN) {
             m_pacmanLives = createInfoLabel("");
             m_eatenPacGums = createInfoLabel("");
         }
@@ -75,17 +76,17 @@ public class PlayerInfoPanel extends JPanel {
         header.add(m_playerName);
         header.add(new ColorDot(m_playerColor));
 
-        /* The three lines of information, one under the other */
+        /* The lines of information, one under the other: three in classic mode,
+           three for Pacman and one for a ghost in Pacman mode */
         JPanel infoContainer = new JPanel(new GridLayout(0, 1));
         infoContainer.setOpaque(false);
-        if(m_game.getMode() == GameMode.PACMAN) {
-            if(m_player.getRole() == PlayerRole.PACMAN) {
+        if (m_game.getMode() == GameMode.PACMAN) {
+            if (m_player.getRole() == PlayerRole.PACMAN) {
                 infoContainer.add(m_pacmanLives);
                 infoContainer.add(m_eatenPacGums);
             }
             infoContainer.add(m_numberOfMoves);
-        }
-        else {
+        } else {
             infoContainer.add(m_remainingWalls);
             infoContainer.add(m_placedWalls);
             infoContainer.add(m_numberOfMoves);
@@ -100,12 +101,11 @@ public class PlayerInfoPanel extends JPanel {
 
     /* Updates the numbers and shows if it is the turn of this player */
     public void refresh(boolean active) {
-        if(m_game.getMode() == GameMode.PACMAN) {
+        if (m_game.getMode() == GameMode.PACMAN) {
             m_pacmanLives.setText("Vies restantes : " + m_game.getPacmanLives());
             m_eatenPacGums.setText("Pac-gommes mangées : " + m_game.getEatenPacGums());
             m_numberOfMoves.setText("Déplacements : " + m_player.getMoveCount());
-        }
-        else {
+        } else {
             m_remainingWalls.setText("Murs restants : " + m_player.getRemainingWalls());
             m_placedWalls.setText("Murs posés : " + m_player.getPlacedWalls());
             m_numberOfMoves.setText("Déplacements : " + m_player.getMoveCount());
@@ -128,8 +128,7 @@ public class PlayerInfoPanel extends JPanel {
         Color highlightColor;
         if (m_active) {
             highlightColor = m_playerColor;
-        }
-        else {
+        } else {
             highlightColor = palette.getCell();
         }
 

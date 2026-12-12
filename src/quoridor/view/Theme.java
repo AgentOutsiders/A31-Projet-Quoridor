@@ -14,12 +14,22 @@ public class Theme {
             new Color(0xFE, 0xC5, 0x1B),
     };
 
-    public static final Color[] PACMAN_PAWN_COLORS = new Color[] {
+    /* Colors of the pawns in Pacman mode, in the order of the players */
+    private static final Color[] PACMAN_PAWN_COLORS = new Color[] {
             new Color(247, 197, 0),
             new Color(246, 0, 50),
             new Color(51, 147, 246),
             new Color(247, 99, 0),
             new Color(247, 49, 151),
+    };
+
+    /* Pictures of the Pacman mode, in the order of the players */
+    private static final Image[] PACMAN_PAWN_IMAGES = {
+            loadImage("/images/pacman.png"),
+            loadImage("/images/blinky.png"),
+            loadImage("/images/inky.png"),
+            loadImage("/images/pinky.png"),
+            loadImage("/images/clyde.png")
     };
 
     /* Color of the pac-gums, strong enough to be seen on the cells of every theme */
@@ -99,11 +109,20 @@ public class Theme {
         return Color.BLACK;
     }
 
+    /* Color of the pawn of the player number index in Pacman mode, or black */
     public static Color getPacmanPawnColor(int index) {
-        if(index >= 0 && index < PACMAN_PAWN_COLORS.length) {
+        if (index >= 0 && index < PACMAN_PAWN_COLORS.length) {
             return PACMAN_PAWN_COLORS[index];
         }
         return Color.BLACK;
+    }
+
+    /* Picture of the pawn of the player number index in Pacman mode, or null */
+    public static Image getPacmanPawnImage(int index) {
+        if (index >= 0 && index < PACMAN_PAWN_IMAGES.length) {
+            return PACMAN_PAWN_IMAGES[index];
+        }
+        return null;
     }
 
     /* Color of the pac-gums */

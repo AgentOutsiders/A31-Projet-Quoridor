@@ -310,12 +310,10 @@ public class ConfigPanel extends BackgroundPanel {
         if (!button.isEnabled()) {
             button.setBackground(palette.getDisabled());
             button.setForeground(palette.getDisabledText());
-        }
-        else if (button.isSelected()) {
+        } else if (button.isSelected()) {
             button.setBackground(palette.getAccent());
             button.setForeground(palette.getTextOnButton());
-        }
-        else {
+        } else {
             button.setBackground(palette.getUnselected());
             button.setForeground(palette.getText());
         }
@@ -331,8 +329,7 @@ public class ConfigPanel extends BackgroundPanel {
             m_wallGroup.clearSelection();
             m_player5Button.setSelected(true);
             m_opponentGroup.clearSelection();
-        }
-        else {
+        } else {
             /* Classic: back to the default choices if nothing is selected */
             if (m_wallGroup.getSelection() == null) {
                 m_wall10Button.setSelected(true);
@@ -356,8 +353,7 @@ public class ConfigPanel extends BackgroundPanel {
         boolean computer = m_computerButton.isSelected();
         if (computer && m_difficultyGroup.getSelection() == null) {
             m_easyButton.setSelected(true);
-        }
-        else if (!computer) {
+        } else if (!computer) {
             m_difficultyGroup.clearSelection();
         }
 

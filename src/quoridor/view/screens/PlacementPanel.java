@@ -14,18 +14,31 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+/* Placement page of the Pacman mode: the walls are placed before the game starts */
 public class PlacementPanel extends BackgroundPanel implements GameObserver {
 
+    /* Number of walls to place before the game can start */
+    private static final int PACMAN_WALL_COUNT = 6;
+
+    /* The board, to see and place the walls */
     private BoardPanel m_boardPanel;
+
+    /* The controller, to send the player's choices */
     private GameController m_controller;
+
+    /* The current game, given when the player starts a Pacman game */
     private Game m_game;
+
+    /* The three buttons that choose how the walls are placed */
     private JButton m_fixedButton;
     private JButton m_randomButton;
     private JButton m_manualButton;
-    private JLabel m_wallCounter;
-    private JButton m_startButton;
 
-    private static final int PACMAN_WALL_COUNT = 6;
+    /* Shows the number of placed walls */
+    private JLabel m_wallCounter;
+
+    /* Starts the game, enabled only when all the walls are placed */
+    private JButton m_startButton;
 
     public PlacementPanel(GameController controller) {
         m_controller = controller;
@@ -64,40 +77,31 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
             m_controller.onManualWallsClicked();
         });
         m_startButton.addActionListener(e -> m_controller.showGameScreen());
-
     }
 
+    /* Applies the colors of the current theme to the page */
     public void applyTheme() {
-        setBackground(Theme.getCurrent().getPage());
         Palette palette = Theme.getCurrent();
+        setBackground(palette.getPage());
 
-        if (m_fixedButton != null) {
-            m_fixedButton.setBackground(palette.getAction());
-            m_fixedButton.setForeground(palette.getTextOnButton());
-        }
+        m_fixedButton.setBackground(palette.getAction());
+        m_fixedButton.setForeground(palette.getTextOnButton());
 
-        if (m_randomButton != null) {
-            m_randomButton.setBackground(palette.getAction());
-            m_randomButton.setForeground(palette.getTextOnButton());
-        }
+        m_randomButton.setBackground(palette.getAction());
+        m_randomButton.setForeground(palette.getTextOnButton());
 
-        if (m_manualButton != null) {
-            m_manualButton.setBackground(palette.getAction());
-            m_manualButton.setForeground(palette.getTextOnButton());
-        }
+        m_manualButton.setBackground(palette.getAction());
+        m_manualButton.setForeground(palette.getTextOnButton());
 
-        if (m_startButton != null) {
-            m_startButton.setBackground(palette.getAction());
-            m_startButton.setForeground(palette.getTextOnButton());
-        }
+        m_startButton.setBackground(palette.getAction());
+        m_startButton.setForeground(palette.getTextOnButton());
 
-        if (m_wallCounter != null) {
-            m_wallCounter.setForeground(palette.getText());
-        }
+        m_wallCounter.setForeground(palette.getText());
 
         repaint();
     }
 
+    /* To give the game to the page after its creation */
     public void setGame(Game game) {
         m_game = game;
         m_boardPanel.setGame(game);
@@ -117,6 +121,7 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
     public void onGameOver(String winnerName) {
     }
 
+    /* Creates the column on the left with the buttons and the wall counter */
     private JPanel createButtonColumn() {
         m_fixedButton = createButton("Placement fixe");
         m_randomButton = createButton("Placement aléatoire");
@@ -173,12 +178,7 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
     /* Shows the number of placed walls: the game can start only with all the walls */
     private void updateWallCounter() {
         int wallValue = m_game.getBoard().getWalls().size();
-        m_wallCounter.setText("Murs posés : " +  wallValue + " / " + PACMAN_WALL_COUNT);
-        if (wallValue == PACMAN_WALL_COUNT) {
-            m_startButton.setEnabled(true);
-        } else {
-            m_startButton.setEnabled(false);
-        }
-
+        m_wallCounter.setText("Murs posés : " + wallValue + " / " + PACMAN_WALL_COUNT);
+        m_startButton.setEnabled(wallValue == PACMAN_WALL_COUNT);
     }
 }

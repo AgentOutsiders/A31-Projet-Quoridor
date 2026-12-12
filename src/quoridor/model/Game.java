@@ -439,13 +439,6 @@ public class Game
                     this.m_remainingSteps = 1;
                 }
             }
-            return;
-        }
-
-        Player nextPlayer = getCurrentPlayer();
-        if (!this.m_isFinished && nextPlayer.isBot())
-        {
-            ((BotPlayer) nextPlayer).computeNextTurn(this);
         }
     }
 
@@ -589,6 +582,7 @@ public class Game
         return true;
     }
 
+    /* Removes all the walls of the board, before a manual placement */
     public void clearPacmanWalls()
     {
         this.m_board.getWalls().clear();

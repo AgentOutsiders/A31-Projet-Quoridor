@@ -109,8 +109,7 @@ public class SettingsPanel extends BackgroundPanel {
         if (button.isSelected()) {
             button.setBackground(palette.getAccent());
             button.setForeground(palette.getTextOnButton());
-        }
-        else {
+        } else {
             button.setBackground(palette.getUnselected());
             button.setForeground(palette.getText());
         }
