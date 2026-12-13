@@ -43,8 +43,13 @@ GamePanel ..|> GameObserver
 PlacementPanel ..|> GameObserver
 GamePanel "1" o--> "0..1\n -m_game" Game : displays >
 GamePanel ..> Player : <<use>>
+GamePanel ..> Position : <<use>>
+GamePanel ..> Wall : <<use>>
 GamePanel ..> GameMode : <<use>>
 PlacementPanel "1" o--> "0..1\n -m_game" Game : displays >
+PlacementPanel ..> Player : <<use>>
+PlacementPanel ..> Position : <<use>>
+PlacementPanel ..> Wall : <<use>>
 BoardPanel "*" o--> "0..1\n -m_game" Game : draws >
 BoardPanel "*" --> "0..1\n -m_hoveredCell" Position : under the mouse >
 BoardPanel "*" --> "0..1\n -m_hoveredWall" Wall : under the mouse >

@@ -107,6 +107,9 @@ package view {
             + setGame(game : Game)
             + onBoardUpdated()
             + onGameOver(winnerName : String)
+            + onPawnMoved(player : Player, from : Position, to : Position)
+            + onWallPlaced(wall : Wall)
+            + onTurnChanged(previous : Player, current : Player)
             - createButtonColumn() : JPanel
             - createButton(text : String) : JButton
             - updateWallCounter()
@@ -124,10 +127,14 @@ package view {
             + setGame(game : Game)
             + onBoardUpdated()
             + onGameOver(winnerName : String)
+            + onPawnMoved(player : Player, from : Position, to : Position)
+            + onWallPlaced(wall : Wall)
+            + onTurnChanged(previous : Player, current : Player)
             - refreshPlayerPanels()
             - getRowConstraints() : GridBagConstraints
             - getCornerConstraints(index : Integer) : GridBagConstraints
             - getBoardConstraints() : GridBagConstraints
+            - getPlayerPanel(player : Player) : PlayerInfoPanel
         }
 
         ' End screen: the winner, the score of each player, play again or go back
@@ -205,6 +212,8 @@ package view {
             - getPlayerColor(index : Integer) : Color
             + setShowArrows(showArrows : Boolean)
             + setShowPlacementPreview(showPlacementPreview : Boolean)
+            + updateBackground()
+            - getTotalPixels() : Integer
         }
 
         ' Shows the information of one player, and highlights the current player

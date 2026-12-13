@@ -24,6 +24,9 @@ package model {
     interface GameObserver <<interface>> {
         + {abstract} onBoardUpdated()
         + {abstract} onGameOver(winnerName : String)
+        + {abstract} onPawnMoved(player : Player, from : Position, to : Position)
+        + {abstract} onWallPlaced(wall : Wall)
+        + {abstract} onTurnChanged(previous : Player, current : Player)
     }
 
     ' Main class of the model: manages the game, classic or Pacman, and notifies the view
@@ -44,6 +47,9 @@ package model {
         + addObserver(observer : GameObserver)
         + notifyBoardUpdated()
         + notifyGameOver(winnerName : String)
+        + notifyPawnMoved(player : Player, from : Position, to : Position)
+        + notifyWallPlaced(wall : Wall)
+        + notifyTurnChanged(previous : Player, current : Player)
         + getCurrentPlayer() : Player
         + getBoard() : Board
         + getPlayers() : Player[*]
