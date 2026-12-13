@@ -11,7 +11,7 @@ Au rendu 1, une partie pouvait être configurée puis jouée à deux ou à quatr
 
 L'application est maintenant complète. En mode classique, on peut jouer à deux ou à quatre joueurs, ou contre l'ordinateur avec deux niveaux de difficulté. Les murs se posent par un clic, les sauts par-dessus un pion sont gérés, et un écran de fin annonce le vainqueur et permet de rejouer sans redémarrer l'application. En mode Pacman, un écran de placement permet de choisir une disposition fixe, aléatoire ou manuelle des murs, puis Pacman et les quatre fantômes s'affrontent selon les règles officielles de la variante. Nous avons aussi ajouté un écran de réglages qui permet de choisir entre trois thèmes graphiques, ce que le sujet ne demandait pas.
 
-Ce rapport présente les nouveaux choix de conception depuis le rendu 1. Le bilan de ces évolutions, c'est-à-dire ce qui a changé, les choix qui ont tenu et ceux que nous avons dû corriger, est regroupé dans un fichier à part, `synthese.md`, plus court à lire.
+Ce rapport présente les nouveaux choix de conception depuis le rendu 1. Le bilan de ces évolutions, c'est-à-dire ce qui a changé, les choix qui ont tenu et ceux que nous avons dû corriger, est regroupé dans un fichier à part, `docs/rapport/synthese.md`, plus court à lire.
 
 
 
