@@ -21,7 +21,7 @@ Le découpage en trois packages `model`, `view` et `controller` n'a pas changé 
 
 #### Qui observe quoi
 
-Le patron Observer relie le modèle à la vue sans que le modèle dépende de Swing. L'objet observé est la partie, `Game`. Elle garde une liste d'objets `GameObserver`, qu'elle prévient avec `onBoardUpdated()` quand le plateau change, et avec `onGameOver(winnerName)` quand la partie se termine. Les observateurs sont deux écrans de la vue, qui implémentent l'interface `GameObserver`. Il s'agit de `PlacementPanel` pendant le placement des murs du mode Pacman, puis de `GamePanel` pendant la partie. C'est le contrôleur qui abonne ces écrans à la partie, avec `addObserver`, juste avant de les afficher.
+Le patron Observer relie le modèle à la vue sans que le modèle dépende de Swing. L'objet observé est la partie, `Game`. Elle garde une liste d'objets `GameObserver` et les prévient de chaque changement par une notification précise. `onPawnMoved` signale qu'un pion a bougé, `onWallPlaced` qu'un mur a été posé, et `onTurnChanged` que le tour est passé à un autre joueur. `onBoardUpdated()` reste utilisée quand beaucoup de choses changent d'un coup, et `onGameOver(winnerName)` annonce la fin de la partie. Les observateurs sont deux écrans de la vue, qui implémentent l'interface `GameObserver`. Il s'agit de `PlacementPanel` pendant le placement des murs du mode Pacman, puis de `GamePanel` pendant la partie. C'est le contrôleur qui abonne ces écrans à la partie, avec `addObserver`, juste avant de les afficher.
 
 Le chemin d'un coup est donc toujours le même. La vue prévient le contrôleur d'un clic, le contrôleur demande au modèle de jouer le coup, et le modèle prévient ses observateurs, qui se redessinent. Le contrôleur ne demande jamais à la vue de se mettre à jour.
 
@@ -118,6 +118,23 @@ Avant le rendu, nous avons relu tout le code pour vérifier qu'il respectait nos
 Cette relecture a fait apparaître un bug. L'attribut `m_isManualPlacement` n'était jamais remis à `false`. Après un placement manuel, un clic sur le plateau pouvait encore ajouter un mur dans les autres modes, ou lors de la partie Pacman suivante. Il est maintenant remis à `false` au lancement d'une partie Pacman et lors du choix du placement fixe ou aléatoire.
 
 Nous avons aussi séparé le diagramme de classes en une version simplifiée et une version complète, comme expliqué dans la partie 2. Le diagramme unique du rendu 1 devenait difficile à lire avec toutes les classes ajoutées. Nous avons également déplacé toutes les relations en dehors des blocs de packages, car PlantUML créait sinon des classes en double et des packages vides.
+
+> 12/12/2026 - 13/12/2026 : Un observateur plus précis
+
+Lors de son passage du 10/12, notre enseignant nous a fait remarquer que notre patron Observer n'était pas assez précis. Le modèle n'envoyait qu'une seule notification, `onBoardUpdated()`, quel que soit le changement. L'écran de jeu ne savait donc pas ce qui avait changé, et il redessinait tout le plateau et toutes les fiches après chaque coup. J'ai repris ce point sur une branche à part, `observer`, pour ne pas risquer de casser la version qui fonctionnait.
+
+J'ai d'abord ajouté trois notifications à l'interface `GameObserver`. `onPawnMoved(player, from, to)` est envoyée quand un pion se déplace, `onWallPlaced(wall)` quand un mur est posé, et `onTurnChanged(previous, current)` quand le tour passe au joueur suivant. Un coup correspond donc maintenant à deux événements distincts, le coup lui-même puis le changement de tour. Le changement de tour arrive après un déplacement comme après un mur, et il est envoyé une seule fois, à la fin de la méthode `nextTurn()` de `Game`, au lieu d'être répété dans chaque type de coup.
+
+Les paramètres de ces méthodes contiennent ce que la vue ne peut plus retrouver seule. Après un déplacement, le modèle ne connaît plus la case de départ du pion, et après un changement de tour, il ne sait plus qui jouait juste avant. Ces informations sont donc passées en paramètre. En relisant mon code, je me suis aperçu que j'avais d'abord pris la case de départ avec `getStartPosition()`, qui donne la case de début de partie et non la case occupée juste avant le coup. Le mur transmis est celui qui contient son propriétaire, pour que la vue sache quelle fiche mettre à jour.
+
+Nous avons gardé `onBoardUpdated()` pour les cas où beaucoup de choses changent d'un coup, comme le placement des murs du mode Pacman ou le retour de tous les pions à leur départ quand Pacman est mangé. Dans ces cas-là, tout redessiner est normal.
+
+Côté vue, l'écran de jeu ne rafraîchit plus que les fiches concernées. Une petite méthode, `getPlayerPanel`, retrouve la fiche d'un joueur, car les fiches sont créées dans le même ordre que les joueurs. Après un déplacement, seule la fiche du joueur qui a bougé est rafraîchie, et au changement de tour, seules les fiches de l'ancien et du nouveau joueur le sont. L'écran de placement n'utilise pas ces nouvelles notifications, puisqu'aucun pion ne bouge pendant le placement. Ses méthodes restent vides, avec un commentaire qui l'explique.
+
+Le plateau posait le même problème. À chaque appel de `repaint()`, même pour un simple mouvement de souris, il redessinait le cadre, le plateau et toutes les cases, alors qu'ils ne changent jamais pendant une partie. J'ai donc séparé le dessin en deux. Le décor (cadre, plateau, cases et murs) est dessiné une seule fois dans une image en mémoire, une `BufferedImage`, par la méthode `updateBackground()`. `paintComponent` colle ensuite cette image, puis ne dessine que ce qui bouge, comme les pions, les flèches et la ligne d'arrivée. L'image est de type `TYPE_INT_ARGB`, avec un canal de transparence, pour que les coins arrondis et la zone d'arrivée laissent voir ce qui est dessiné dessous.
+
+Le décor n'est reconstruit que lorsqu'il change vraiment, c'est-à-dire pour une nouvelle partie, un changement de thème ou un nouveau mur. C'est là que les notifications précises sont utiles, car l'écran de jeu reconstruit le décor dans `onWallPlaced`, mais pas dans `onPawnMoved`. Avec une seule notification, il aurait fallu le reconstruire à chaque coup. En préparant ce changement, j'ai aussi remarqué que `drawFrame` utilisait la taille du panneau à l'écran. Or, au moment où l'image est construite pour une nouvelle partie, Swing n'a pas encore redimensionné le panneau. J'ai donc ajouté une méthode `getTotalPixels()`, qui calcule la taille du plateau à partir de la grille.
+
 
 
 
