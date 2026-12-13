@@ -3,6 +3,9 @@ package quoridor.view.screens;
 import quoridor.controller.GameController;
 import quoridor.model.Game;
 import quoridor.model.GameObserver;
+import quoridor.model.board.Position;
+import quoridor.model.board.Wall;
+import quoridor.model.players.Player;
 import quoridor.view.Palette;
 import quoridor.view.Theme;
 import quoridor.view.components.BackgroundPanel;
@@ -119,6 +122,21 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
     /* Nothing to do: a game cannot end while the walls are being placed */
     @Override
     public void onGameOver(String winnerName) {
+    }
+
+    /* Nothing to do: pawns do not move during wall placement */
+    @Override
+    public void onPawnMoved(Player player, Position from, Position to) {
+    }
+
+    /* Nothing to do: the walls of the placement are announced with onBoardUpdated */
+    @Override
+    public void onWallPlaced(Wall wall) {
+    }
+
+    /* Nothing to do: turns do not change during wall placement */
+    @Override
+    public void onTurnChanged(Player previous, Player current) {
     }
 
     /* Creates the column on the left with the buttons and the wall counter */

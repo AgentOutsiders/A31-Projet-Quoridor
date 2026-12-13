@@ -4,6 +4,8 @@ import quoridor.controller.GameController;
 import quoridor.model.Game;
 import quoridor.model.GameMode;
 import quoridor.model.GameObserver;
+import quoridor.model.board.Position;
+import quoridor.model.board.Wall;
 import quoridor.model.players.Player;
 import quoridor.view.Theme;
 import quoridor.view.components.BackgroundPanel;
@@ -84,7 +86,6 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
 
         if (m_game.getMode() == GameMode.PACMAN) {
             m_rowPanel = new JPanel(new GridLayout(1, 0, MARGIN, 0));
-
             m_rowPanel.setOpaque(false);
 
             for (int i = 0; i < players.size(); i++) {
@@ -124,6 +125,34 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
     @Override
     public void onGameOver(String winnerName) {
         m_controller.endGame(winnerName);
+    }
+
+    /* Only the panel of the player who moved is refreshed */
+    @Override
+    public void onPawnMoved(Player player, Position from, Position to) {
+        if (player == m_game.getCurrentPlayer()) {
+            getPlayerPanel(player).refresh(true);
+        } else {
+            getPlayerPanel(player).refresh(false);
+        }
+    }
+
+    /* Only the panel of the player who placed the wall is refreshed */
+    @Override
+    public void onWallPlaced(Wall wall) {
+        Player player = wall.getOwner();
+        if (player == m_game.getCurrentPlayer()) {
+            getPlayerPanel(player).refresh(true);
+        } else {
+            getPlayerPanel(player).refresh(false);
+        }
+    }
+
+    /* The highlight goes from the previous player to the current one */
+    @Override
+    public void onTurnChanged(Player previous, Player current) {
+        getPlayerPanel(previous).refresh(false);
+        getPlayerPanel(current).refresh(true);
     }
 
     /* Updates the numbers of each player panel, and highlights the current player */
@@ -183,4 +212,13 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
 
         return constraints;
     }
+
+    /* The panels are created in the same order as the players */
+    private PlayerInfoPanel getPlayerPanel(Player player) {
+        int index = m_game.getPlayers().indexOf(player);
+        return m_playerInfoPanels.get(index);
+    }
+
+
+
 }
