@@ -111,6 +111,30 @@ public class Game
         }
     }
 
+    public void notifyPawnMoved(Player player, Position from, Position to)
+    {
+        for (GameObserver observer : this.m_observers)
+        {
+            observer.onPawnMoved(player, from, to);
+        }
+    }
+
+    public void notifyWallPlaced(Wall wall)
+    {
+        for (GameObserver observer : this.m_observers)
+        {
+            observer.onWallPlaced(wall);
+        }
+    }
+
+    public void notifyTurnChanged(Player previous, Player current)
+    {
+        for (GameObserver observer : this.m_observers)
+        {
+            observer.onTurnChanged(previous, current);
+        }
+    }
+
     public Player getCurrentPlayer()
     {
         return this.m_players.get(this.m_currentPlayerIndex);
@@ -216,19 +240,19 @@ public class Game
 
         if (getValidMovesForCurrentPlayer().contains(target))
         {
+            Position from = current.getPosition();
             current.setPosition(target);
             current.incrementMoveCount();
+            notifyPawnMoved(current, from, target);
 
             if (checkVictory(current))
             {
                 this.m_isFinished = true;
-                notifyBoardUpdated();
                 notifyGameOver(current.getName());
                 return true;
             }
 
             nextTurn();
-            notifyBoardUpdated();
             return true;
         }
 
@@ -370,8 +394,8 @@ public class Game
         }
 
         current.decrementWalls();
+        notifyWallPlaced(ownedWall);
         nextTurn();
-        notifyBoardUpdated();
         return true;
     }
 
@@ -407,6 +431,7 @@ public class Game
 
     private void nextTurn()
     {
+        Player previous = this.getCurrentPlayer();
         this.m_currentPlayerIndex = (this.m_currentPlayerIndex + 1) % this.m_players.size();
 
         if (this.m_mode == GameMode.PACMAN)
@@ -437,6 +462,7 @@ public class Game
                 }
             }
         }
+        notifyTurnChanged(previous, getCurrentPlayer());
     }
 
     public GameMode getMode()
