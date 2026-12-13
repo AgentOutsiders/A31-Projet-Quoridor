@@ -160,6 +160,9 @@ public class GameController {
 
     /* Shows the game page when the game can start */
     public void showGameScreen() {
+        /* The placement page is hidden now, so it stops observing the game */
+        m_game.removeObserver(m_quoridorWindow.getPlacementPanel());
+
         /* The game page observes the game, to redraw the board after each move */
         GamePanel gamePanel = m_quoridorWindow.getGamePanel();
         m_game.addObserver(gamePanel);

@@ -4,7 +4,6 @@ import quoridor.controller.GameController;
 import quoridor.model.Game;
 import quoridor.model.GameMode;
 import quoridor.model.GameObserver;
-import quoridor.model.board.Position;
 import quoridor.model.board.Wall;
 import quoridor.model.players.Player;
 import quoridor.view.Theme;
@@ -129,7 +128,7 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
 
     /* Only the panel of the player who moved is refreshed */
     @Override
-    public void onPawnMoved(Player player, Position from, Position to) {
+    public void onPawnMoved(Player player) {
         getPlayerPanel(player).refresh(player == m_game.getCurrentPlayer());
         m_boardPanel.repaint();
     }

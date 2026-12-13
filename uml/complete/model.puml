@@ -24,7 +24,7 @@ package model {
     interface GameObserver <<interface>> {
         + {abstract} onBoardUpdated()
         + {abstract} onGameOver(winnerName : String)
-        + {abstract} onPawnMoved(player : Player, from : Position, to : Position)
+        + {abstract} onPawnMoved(player : Player)
         + {abstract} onWallPlaced(wall : Wall)
         + {abstract} onTurnChanged(previous : Player, current : Player)
     }
@@ -33,6 +33,7 @@ package model {
     class Game {
         - {static} PACMAN_START_LIVES : Integer
         - {static} PACMAN_TOTAL_GUMS : Integer
+        + {static} PACMAN_WALL_COUNT : Integer
         - m_currentPlayerIndex : Integer
         - m_isFinished : Boolean
         - m_wallsPerPlayer : Integer
@@ -45,22 +46,20 @@ package model {
         + <<create>> Game(boardSize : Integer, wallsPerPlayer : Integer, mode : GameMode, playerCount : Integer, computerOpponent : Boolean, botDifficulty : BotDifficulty)
         - initPlayers(boardSize : Integer, wallsPerPlayer : Integer)
         + addObserver(observer : GameObserver)
-        + notifyBoardUpdated()
-        + notifyGameOver(winnerName : String)
-        + notifyPawnMoved(player : Player, from : Position, to : Position)
-        + notifyWallPlaced(wall : Wall)
-        + notifyTurnChanged(previous : Player, current : Player)
+        + removeObserver(observer : GameObserver)
+        - notifyBoardUpdated()
+        - notifyGameOver(winnerName : String)
+        - notifyPawnMoved(player : Player)
+        - notifyWallPlaced(wall : Wall)
+        - notifyTurnChanged(previous : Player, current : Player)
         + getCurrentPlayer() : Player
         + getBoard() : Board
         + getPlayers() : Player[*]
-        + isFinished() : Boolean
-        + resetGame()
         + getValidMovesForCurrentPlayer() : Position[*]
         + moveCurrentPlayer(target : Position) : Boolean
         - movePacmanMode(target : Position) : Boolean
         - getPacman() : Player
         + placeWallForCurrentPlayer(wall : Wall) : Boolean
-        + getWinner() : Player
         + isBotTurn() : Boolean
         + playBotTurn()
         - checkVictory(player : Player) : Boolean
@@ -68,7 +67,6 @@ package model {
         + getMode() : GameMode
         + getPacmanLives() : Integer
         + getEatenPacGums() : Integer
-        + getRemainingSteps() : Integer
         - initPacmanMode()
         + setupFixedPacmanWalls()
         + setupRandomPacmanWalls()
@@ -114,10 +112,10 @@ package model {
             - m_size : Integer
             + <<create>> Board(size : Integer)
             + getSize() : Integer
-            + clear()
             + isInside(pos : Position) : Boolean
             + getWalls() : Wall[*]
             + addWall(wall : Wall)
+            + clearWalls()
             + removeWall(wall : Wall)
             + canPlaceWall(newWall : Wall) : Boolean
             + canPass(from : Position, to : Position) : Boolean
@@ -130,7 +128,6 @@ package model {
             + getPacGums() : Position[*]
             + addPacGum(pos : Position)
             + removePacGum(pos : Position) : Boolean
-            + hasPacGum(pos : Position) : Boolean
             + hasLineOfSight(from : Position, to : Position) : Boolean
             + getPacmanValidSteps(current : Position, blockedPositions : Position[*]) : Position[*]
         }
@@ -187,7 +184,6 @@ package model {
 
         class BotPlayer extends Player {
             + <<create>> BotPlayer(name : String, startPos : Position, remainingWalls : Integer, goalCoordinate : Integer, goalAxis : GoalAxis, strategy : BotStrategy)
-            + setStrategy(strategy : BotStrategy)
             + computeNextTurn(game : Game)
             + isBot() : Boolean
         }
@@ -245,11 +241,9 @@ Game ..> Wall : <<instantiate>>
 Game ..> GoalAxis : <<use>>
 Game ..> PlayerRole : <<use>>
 
-' The observers receive the player, the positions and the wall of each notification
+' The observers receive the player and the wall of each notification
 GameObserver ..> Player : <<use>>
-GameObserver ..> Position : <<use>>
-' Longer arrow, otherwise PlantUML cannot draw the diagram
-GameObserver ...> Wall : <<use>>
+GameObserver ..> Wall : <<use>>
 
 ' The board computes the paths and the moves
 Board ..> Position : <<instantiate>>

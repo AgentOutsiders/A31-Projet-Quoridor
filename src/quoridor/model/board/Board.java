@@ -24,12 +24,6 @@ public class Board
         return this.m_size;
     }
 
-    public void clear()
-    {
-        this.m_walls.clear();
-        this.m_pacGums.clear();
-    }
-
     public boolean isInside(Position pos)
     {
         if (pos == null)
@@ -53,6 +47,11 @@ public class Board
         {
             this.m_walls.add(wall);
         }
+    }
+
+    public void clearWalls()
+    {
+        this.m_walls.clear();
     }
 
     public void removeWall(Wall wall)
@@ -296,11 +295,6 @@ public class Board
     public boolean removePacGum(Position pos)
     {
         return this.m_pacGums.remove(pos);
-    }
-
-    public boolean hasPacGum(Position pos)
-    {
-        return this.m_pacGums.contains(pos);
     }
 
     // Checks if two cells are on the same row or column with no wall between them

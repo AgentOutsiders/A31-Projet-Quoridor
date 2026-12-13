@@ -27,9 +27,6 @@ public class BoardPanel extends JPanel {
     private static final int CELL = 50;
     private static final int GAP = 8;
 
-    /* Number of walls placed before a Pacman game */
-    private static final int PACMAN_WALL_COUNT = 6;
-
     /* Diameter of a pawn, smaller than a cell */
     private static final int PAWN = 30;
 
@@ -349,7 +346,7 @@ public class BoardPanel extends JPanel {
         /* Placement page in manual mode: preview the wall if it can still be placed */
         if (m_showPlacementPreview) {
             Board board = m_game.getBoard();
-            if (board.getWalls().size() < PACMAN_WALL_COUNT && board.canPlaceWall(m_hoveredWall)) {
+            if (board.getWalls().size() < Game.PACMAN_WALL_COUNT && board.canPlaceWall(m_hoveredWall)) {
                 Color color = Theme.getCurrent().getAccent();
                 g2.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), PREVIEW_ALPHA));
                 fillWall(g2, m_hoveredWall);

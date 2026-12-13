@@ -13,11 +13,6 @@ public class BotPlayer extends Player
         this.m_strategy = strategy;
     }
 
-    public void setStrategy(BotStrategy strategy)
-    {
-        this.m_strategy = strategy;
-    }
-
     public void computeNextTurn(Game game)
     {
         if (this.m_strategy != null)

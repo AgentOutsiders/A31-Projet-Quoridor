@@ -7,13 +7,14 @@ import quoridor.view.components.BackgroundPanel;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 
 /* Settings screen: the player chooses the theme of the interface */
 public class SettingsPanel extends BackgroundPanel {
+
+    /* Width of the action buttons of this page */
+    private static final int BUTTON_WIDTH = 180;
 
     /* The title of the page and of the theme section */
     private JLabel m_titleLabel;
@@ -55,7 +56,7 @@ public class SettingsPanel extends BackgroundPanel {
             themeRow.add(button);
         }
 
-        m_backButton = createButton("Retour");
+        m_backButton = createButton("Retour", BUTTON_WIDTH);
         m_backButton.addActionListener(e -> controller.goHome());
 
         /* The blocks one under the other */
@@ -131,37 +132,6 @@ public class SettingsPanel extends BackgroundPanel {
 
         /* Each time the button is selected or unselected, we update its colors */
         button.addItemListener(e -> updateColors(button));
-
-        return button;
-    }
-
-    /* Creates an action button with a hover effect, its colors come from the theme */
-    private JButton createButton(String text) {
-        JButton button = new JButton(text);
-        button.setPreferredSize(new Dimension(180, 50));
-        button.setFont(new Font("SansSerif", Font.BOLD, 18));
-
-        /* To remove the default Swing style */
-        button.setFocusPainted(false);
-        button.setBorderPainted(false);
-        button.setContentAreaFilled(false);
-        button.setOpaque(true);
-
-        /* The cursor changes to a hand when you hover over it */
-        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        /* Hover effect: the colors are read when the mouse moves, so they follow the theme */
-        button.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                button.setBackground(Theme.getCurrent().getActionHover());
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                button.setBackground(Theme.getCurrent().getAction());
-            }
-        });
 
         return button;
     }

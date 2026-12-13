@@ -3,7 +3,6 @@ package quoridor.view.screens;
 import quoridor.controller.GameController;
 import quoridor.model.Game;
 import quoridor.model.GameObserver;
-import quoridor.model.board.Position;
 import quoridor.model.board.Wall;
 import quoridor.model.players.Player;
 import quoridor.view.Palette;
@@ -14,14 +13,12 @@ import quoridor.view.components.FramePanel;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 
 /* Placement page of the Pacman mode: the walls are placed before the game starts */
 public class PlacementPanel extends BackgroundPanel implements GameObserver {
 
-    /* Number of walls to place before the game can start */
-    private static final int PACMAN_WALL_COUNT = 6;
+    /* Width of the action buttons of this page */
+    private static final int BUTTON_WIDTH = 220;
 
     /* The board, to see and place the walls */
     private BoardPanel m_boardPanel;
@@ -127,7 +124,7 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
 
     /* Nothing to do: pawns do not move during wall placement */
     @Override
-    public void onPawnMoved(Player player, Position from, Position to) {
+    public void onPawnMoved(Player player) {
     }
 
     /* Nothing to do: the walls of the placement are announced with onBoardUpdated */
@@ -142,12 +139,12 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
 
     /* Creates the column on the left with the buttons and the wall counter */
     private JPanel createButtonColumn() {
-        m_fixedButton = createButton("Placement fixe");
-        m_randomButton = createButton("Placement aléatoire");
-        m_manualButton = createButton("Placement manuel");
-        m_startButton = createButton("Démarrer");
+        m_fixedButton = createButton("Placement fixe", BUTTON_WIDTH);
+        m_randomButton = createButton("Placement aléatoire", BUTTON_WIDTH);
+        m_manualButton = createButton("Placement manuel", BUTTON_WIDTH);
+        m_startButton = createButton("Démarrer", BUTTON_WIDTH);
 
-        m_wallCounter = new JLabel("Murs posés : 0 / " + PACMAN_WALL_COUNT);
+        m_wallCounter = new JLabel("Murs posés : 0 / " + Game.PACMAN_WALL_COUNT);
         m_wallCounter.setFont(new Font("SansSerif", Font.BOLD, 14));
         m_wallCounter.setHorizontalAlignment(SwingConstants.CENTER);
 
@@ -162,42 +159,10 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
         return leftColumnPanel;
     }
 
-    /* Creates an action button with a hover effect, its colors come from the theme */
-    private JButton createButton(String text) {
-        JButton button = new JButton(text);
-
-        button.setPreferredSize(new Dimension(220, 50));
-        button.setFont(new Font("SansSerif", Font.BOLD, 18));
-
-        /* To remove the default Swing style */
-        button.setFocusPainted(false);
-        button.setBorderPainted(false);
-        button.setContentAreaFilled(false);
-        button.setOpaque(true);
-
-        /* The cursor changes to a hand when you hover over it */
-        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        /* Hover effect: the colors are read when the mouse moves, so they follow the theme */
-        button.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                button.setBackground(Theme.getCurrent().getActionHover());
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                button.setBackground(Theme.getCurrent().getAction());
-            }
-        });
-
-        return button;
-    }
-
     /* Shows the number of placed walls: the game can start only with all the walls */
     private void updateWallCounter() {
         int wallValue = m_game.getBoard().getWalls().size();
-        m_wallCounter.setText("Murs posés : " + wallValue + " / " + PACMAN_WALL_COUNT);
-        m_startButton.setEnabled(wallValue == PACMAN_WALL_COUNT);
+        m_wallCounter.setText("Murs posés : " + wallValue + " / " + Game.PACMAN_WALL_COUNT);
+        m_startButton.setEnabled(wallValue == Game.PACMAN_WALL_COUNT);
     }
 }

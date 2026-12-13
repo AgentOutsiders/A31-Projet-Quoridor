@@ -74,21 +74,21 @@ package view {
 
         ' Settings screen: choice of the theme
         class SettingsPanel {
+            - {static} BUTTON_WIDTH : Integer
             + <<create>> SettingsPanel(controller : GameController)
             + applyTheme()
             - updateColors(button : JToggleButton)
             - createToggleButton(text : String) : JToggleButton
-            - createButton(text : String) : JButton
             - createLabel(labelName : String) : JLabel
         }
 
         ' Configuration screen: mode, grid, walls, players, opponent and difficulty
         class ConfigPanel {
+            - {static} BUTTON_WIDTH : Integer
             + <<create>> ConfigPanel(controller : GameController)
             + applyTheme()
             - createSection(title : String, row : JPanel) : JPanel
             - createToggleButton(text : String) : JToggleButton
-            - createButton(text : String) : JButton
             - updateColors(button : JToggleButton)
             - updateOptions()
             + getGridSize() : Integer
@@ -101,17 +101,16 @@ package view {
 
         ' Wall placement screen of the Pacman mode: fixed, random or manual placement
         class PlacementPanel {
-            - {static} PACMAN_WALL_COUNT : Integer
+            - {static} BUTTON_WIDTH : Integer
             + <<create>> PlacementPanel(controller : GameController)
             + applyTheme()
             + setGame(game : Game)
             + onBoardUpdated()
             + onGameOver(winnerName : String)
-            + onPawnMoved(player : Player, from : Position, to : Position)
+            + onPawnMoved(player : Player)
             + onWallPlaced(wall : Wall)
             + onTurnChanged(previous : Player, current : Player)
             - createButtonColumn() : JPanel
-            - createButton(text : String) : JButton
             - updateWallCounter()
         }
 
@@ -127,7 +126,7 @@ package view {
             + setGame(game : Game)
             + onBoardUpdated()
             + onGameOver(winnerName : String)
-            + onPawnMoved(player : Player, from : Position, to : Position)
+            + onPawnMoved(player : Player)
             + onWallPlaced(wall : Wall)
             + onTurnChanged(previous : Player, current : Player)
             - refreshPlayerPanels()
@@ -157,6 +156,7 @@ package view {
         ' A page with the background picture of the current theme
         class BackgroundPanel {
             # paintComponent(g : Graphics)
+            # createButton(text : String, width : Integer) : JButton
         }
 
         ' A panel with a rounded frame in the colors of the current theme
@@ -172,7 +172,6 @@ package view {
         class BoardPanel {
             - {static} CELL : Integer
             - {static} GAP : Integer
-            - {static} PACMAN_WALL_COUNT : Integer
             - {static} PAWN : Integer
             - {static} PICTURE : Integer
             - {static} PAC_GUM_SIZE : Integer

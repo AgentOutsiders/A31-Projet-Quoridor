@@ -10,6 +10,9 @@ public class Game
     private static final int PACMAN_START_LIVES = 3;
     private static final int PACMAN_TOTAL_GUMS = 4;
 
+    /* Number of walls on the board in Pacman mode */
+    public static final int PACMAN_WALL_COUNT = 6;
+
     private final Board m_board;
     private final List<Player> m_players;
     private final List<GameObserver> m_observers;
@@ -95,7 +98,12 @@ public class Game
         }
     }
 
-    public void notifyBoardUpdated()
+    public void removeObserver(GameObserver observer)
+    {
+        this.m_observers.remove(observer);
+    }
+
+    private void notifyBoardUpdated()
     {
         for (GameObserver observer : this.m_observers)
         {
@@ -103,7 +111,7 @@ public class Game
         }
     }
 
-    public void notifyGameOver(String winnerName)
+    private void notifyGameOver(String winnerName)
     {
         for (GameObserver observer : this.m_observers)
         {
@@ -111,15 +119,15 @@ public class Game
         }
     }
 
-    public void notifyPawnMoved(Player player, Position from, Position to)
+    private void notifyPawnMoved(Player player)
     {
         for (GameObserver observer : this.m_observers)
         {
-            observer.onPawnMoved(player, from, to);
+            observer.onPawnMoved(player);
         }
     }
 
-    public void notifyWallPlaced(Wall wall)
+    private void notifyWallPlaced(Wall wall)
     {
         for (GameObserver observer : this.m_observers)
         {
@@ -127,7 +135,7 @@ public class Game
         }
     }
 
-    public void notifyTurnChanged(Player previous, Player current)
+    private void notifyTurnChanged(Player previous, Player current)
     {
         for (GameObserver observer : this.m_observers)
         {
@@ -145,32 +153,10 @@ public class Game
         return this.m_board;
     }
 
+    /* Read-only: the players can only be added or removed by the game */
     public List<Player> getPlayers()
     {
-        return this.m_players;
-    }
-
-    public boolean isFinished()
-    {
-        return this.m_isFinished;
-    }
-
-    public void resetGame()
-    {
-        this.m_board.clear();
-        this.m_players.clear();
-        this.m_currentPlayerIndex = 0;
-        this.m_isFinished = false;
-
-        if (this.m_mode == GameMode.PACMAN)
-        {
-            initPacmanMode();
-        }
-        else
-        {
-            initPlayers(this.m_board.getSize(), this.m_wallsPerPlayer);
-        }
-        notifyBoardUpdated();
+        return Collections.unmodifiableList(this.m_players);
     }
 
     public List<Position> getValidMovesForCurrentPlayer()
@@ -240,10 +226,9 @@ public class Game
 
         if (getValidMovesForCurrentPlayer().contains(target))
         {
-            Position from = current.getPosition();
             current.setPosition(target);
             current.incrementMoveCount();
-            notifyPawnMoved(current, from, target);
+            notifyPawnMoved(current);
 
             if (checkVictory(current))
             {
@@ -399,16 +384,6 @@ public class Game
         return true;
     }
 
-    /* The player who won, or null if the game is not finished */
-    public Player getWinner()
-    {
-        if (this.m_isFinished)
-        {
-            return getCurrentPlayer();
-        }
-        return null;
-    }
-
     /* True when the game is running and the current player is the computer */
     public boolean isBotTurn()
     {
@@ -480,11 +455,6 @@ public class Game
         return this.m_eatenPacGums;
     }
 
-    public int getRemainingSteps()
-    {
-        return this.m_remainingSteps;
-    }
-
     private void initPacmanMode()
     {
         this.m_pacmanLives = PACMAN_START_LIVES;
@@ -510,7 +480,7 @@ public class Game
 
     public void setupFixedPacmanWalls()
     {
-        this.m_board.getWalls().clear();
+        this.m_board.clearWalls();
         this.m_board.addWall(new Wall(new Position(1, 1), true));
         this.m_board.addWall(new Wall(new Position(6, 1), true));
         this.m_board.addWall(new Wall(new Position(3, 3), false));
@@ -522,12 +492,12 @@ public class Game
 
     public void setupRandomPacmanWalls()
     {
-        this.m_board.getWalls().clear();
+        this.m_board.clearWalls();
         Random random = new Random();
         int size = this.m_board.getSize();
         int placed = 0;
 
-        while (placed < 6)
+        while (placed < PACMAN_WALL_COUNT)
         {
             int x = random.nextInt(size - 1);
             int y = random.nextInt(size - 1);
@@ -557,7 +527,7 @@ public class Game
             return false;
         }
 
-        if (this.m_board.getWalls().size() < 6 && this.m_board.canPlaceWall(wall))
+        if (this.m_board.getWalls().size() < PACMAN_WALL_COUNT && this.m_board.canPlaceWall(wall))
         {
             this.m_board.addWall(wall);
             if (!isValidPacmanWallLayout())
@@ -608,7 +578,7 @@ public class Game
     /* Removes all the walls of the board, before a manual placement */
     public void clearPacmanWalls()
     {
-        this.m_board.getWalls().clear();
+        this.m_board.clearWalls();
         notifyBoardUpdated();
     }
 

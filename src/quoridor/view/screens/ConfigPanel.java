@@ -9,13 +9,14 @@ import quoridor.view.components.BackgroundPanel;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 
 /* Config screen: the player chooses the parameters of the game */
 public class ConfigPanel extends BackgroundPanel {
+
+    /* Width of the action buttons of this page */
+    private static final int BUTTON_WIDTH = 120;
 
     /* Game mode choice */
     private JToggleButton m_classicButton;
@@ -84,8 +85,8 @@ public class ConfigPanel extends BackgroundPanel {
         m_easyButton = createToggleButton("Facile");
         m_hardButton = createToggleButton("Difficile");
 
-        m_startButton = createButton("Lancer la partie");
-        m_backButton = createButton("Retour");
+        m_startButton = createButton("Lancer la partie", BUTTON_WIDTH);
+        m_backButton = createButton("Retour", BUTTON_WIDTH);
 
         /* Only one button can be selected in each group */
         ButtonGroup modeGroup = new ButtonGroup();
@@ -267,38 +268,6 @@ public class ConfigPanel extends BackgroundPanel {
 
         /* Kept for the theme */
         m_toggleButtons.add(button);
-
-        return button;
-    }
-
-    /* Creates an action button with a hover effect, its colors come from the theme */
-    private JButton createButton(String text) {
-        JButton button = new JButton(text);
-
-        button.setPreferredSize(new Dimension(120, 50));
-        button.setFont(new Font("SansSerif", Font.BOLD, 18));
-
-        /* To remove the default Swing style */
-        button.setFocusPainted(false);
-        button.setBorderPainted(false);
-        button.setContentAreaFilled(false);
-        button.setOpaque(true);
-
-        /* The cursor changes to a hand when you hover over it */
-        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        /* Hover effect: the colors are read when the mouse moves, so they follow the theme */
-        button.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                button.setBackground(Theme.getCurrent().getActionHover());
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                button.setBackground(Theme.getCurrent().getAction());
-            }
-        });
 
         return button;
     }
