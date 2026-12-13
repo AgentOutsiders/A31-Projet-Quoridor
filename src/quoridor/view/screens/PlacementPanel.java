@@ -101,6 +101,7 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
 
         m_wallCounter.setForeground(palette.getText());
 
+        m_boardPanel.updateBackground();
         repaint();
     }
 
@@ -115,7 +116,7 @@ public class PlacementPanel extends BackgroundPanel implements GameObserver {
     /* Called by the game when the walls change: the board is drawn again */
     @Override
     public void onBoardUpdated() {
-        m_boardPanel.repaint();
+        m_boardPanel.updateBackground();
         updateWallCounter();
     }
 

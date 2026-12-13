@@ -49,14 +49,14 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
         m_playerInfoPanels = new ArrayList<>();
 
         setLayout(new GridBagLayout());
-        applyTheme();
-
         m_boardPanel = new BoardPanel(m_controller);
+        applyTheme();
     }
 
     /* Applies the colors of the current theme to the page */
     public void applyTheme() {
         setBackground(Theme.getCurrent().getPage());
+        m_boardPanel.updateBackground();
         repaint();
     }
 
@@ -114,10 +114,10 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
         repaint();
     }
 
-    /* Called by the model after each valid move: we redraw the board and the player panels */
+    /* Called when many things change at once: the background and all the panels are redrawn */
     @Override
     public void onBoardUpdated() {
-        m_boardPanel.repaint();
+        m_boardPanel.updateBackground();
         refreshPlayerPanels();
     }
 
@@ -130,22 +130,16 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
     /* Only the panel of the player who moved is refreshed */
     @Override
     public void onPawnMoved(Player player, Position from, Position to) {
-        if (player == m_game.getCurrentPlayer()) {
-            getPlayerPanel(player).refresh(true);
-        } else {
-            getPlayerPanel(player).refresh(false);
-        }
+        getPlayerPanel(player).refresh(player == m_game.getCurrentPlayer());
+        m_boardPanel.repaint();
     }
 
     /* Only the panel of the player who placed the wall is refreshed */
     @Override
     public void onWallPlaced(Wall wall) {
+        m_boardPanel.updateBackground();
         Player player = wall.getOwner();
-        if (player == m_game.getCurrentPlayer()) {
-            getPlayerPanel(player).refresh(true);
-        } else {
-            getPlayerPanel(player).refresh(false);
-        }
+        getPlayerPanel(player).refresh(player == m_game.getCurrentPlayer());
     }
 
     /* The highlight goes from the previous player to the current one */
@@ -153,6 +147,7 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
     public void onTurnChanged(Player previous, Player current) {
         getPlayerPanel(previous).refresh(false);
         getPlayerPanel(current).refresh(true);
+        m_boardPanel.repaint();
     }
 
     /* Updates the numbers of each player panel, and highlights the current player */
@@ -218,7 +213,4 @@ public class GamePanel extends BackgroundPanel implements GameObserver {
         int index = m_game.getPlayers().indexOf(player);
         return m_playerInfoPanels.get(index);
     }
-
-
-
 }

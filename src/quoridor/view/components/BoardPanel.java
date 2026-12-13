@@ -13,6 +13,7 @@ import quoridor.view.Theme;
 
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Objects;
 import javax.swing.*;
@@ -80,6 +81,9 @@ public class BoardPanel extends JPanel {
 
     /* The cell under the mouse, or null if the mouse is not on a cell */
     private Position m_hoveredCell;
+
+    /* The frame, the board, the cells and the walls, drawn once and copied at each repaint */
+    private BufferedImage m_backgroundImage;
 
     /* True on the placement page in manual mode: the wall under the mouse is previewed */
     private boolean m_showPlacementPreview;
@@ -152,11 +156,14 @@ public class BoardPanel extends JPanel {
         this.m_hoveredWall = null;
 
         /* The panel size depends on the grid size (9 or 11), plus the margins on both sides */
-        int totalPixels = getGridPixels() + OFFSET * 2;
+        int totalPixels = getTotalPixels();
         setPreferredSize(new Dimension(totalPixels, totalPixels));
 
         /* The board must never be squeezed: its minimum size is its real size */
         setMinimumSize(new Dimension(totalPixels, totalPixels));
+
+        /* The background is drawn once for this game */
+        updateBackground();
 
         /* The layout must take the new size into account, then we redraw */
         revalidate();
@@ -184,10 +191,10 @@ public class BoardPanel extends JPanel {
 
         /* From the outside to the inside, then from the bottom to the top */
         drawGoalLine(g2);
-        drawFrame(g2);
-        drawBoard(g2);
-        drawCells(g2);
-        drawWalls(g2);
+
+        /* The frame, the board, the cells and the walls, drawn once in updateBackground */
+        g2.drawImage(m_backgroundImage, 0, 0, null);
+
         drawPacGums(g2);
         drawWallPreview(g2);
         drawPawns(g2);
@@ -265,12 +272,13 @@ public class BoardPanel extends JPanel {
         g.dispose();
     }
 
-    /* Outer frame: fills the panel, except the goal area around it */
+    /* Outer frame, inside the goal area */
     private void drawFrame(Graphics2D g2) {
+        int totalPixels = getTotalPixels();
         g2.setColor(Theme.getCurrent().getFrame());
-        g2.fillRoundRect(GOAL_AREA, GOAL_AREA, getWidth() - 2 * GOAL_AREA, getHeight() - 2 * GOAL_AREA,
-                FRAME_ARC, FRAME_ARC);
+        g2.fillRoundRect(GOAL_AREA, GOAL_AREA, totalPixels - 2 * GOAL_AREA, totalPixels - 2 * GOAL_AREA, FRAME_ARC, FRAME_ARC);
     }
+
 
     /* Inner board: inside the frame, around the cells */
     private void drawBoard(Graphics2D g2) {
@@ -617,6 +625,34 @@ public class BoardPanel extends JPanel {
     /* Shows or hides the wall preview of the manual placement */
     public void setShowPlacementPreview(boolean showPlacementPreview) {
         this.m_showPlacementPreview = showPlacementPreview;
+    }
+
+    /* Draws the parts that only change with a new wall, a new game or a new theme, once in an image */
+    public void updateBackground() {
+        if (m_game == null) {
+            return;
+        }
+
+        int totalPixels = getTotalPixels();
+        m_backgroundImage = new BufferedImage(totalPixels, totalPixels, BufferedImage.TYPE_INT_ARGB);
+
+        Graphics2D g2 = m_backgroundImage.createGraphics();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        drawFrame(g2);
+        drawBoard(g2);
+        drawCells(g2);
+        drawWalls(g2);
+
+        g2.dispose();
+        repaint();
+    }
+
+
+
+    /* Total size of the square panel, including grid, margins and goal area */
+    private int getTotalPixels() {
+        return getGridPixels() + OFFSET * 2;
     }
 
 }
