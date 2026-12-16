@@ -29,13 +29,23 @@ Le chemin d'un coup est donc toujours le même. La vue prévient le contrôleur 
 
 Le diagramme de classes existe en deux versions, rangées dans deux dossiers. La version du dossier `uml/complete/` contient toutes les relations entre les classes, pour être entièrement cohérente avec le code. Celle du dossier `uml/simplified/` ne garde que les relations importantes, pour que l'on puisse comprendre l'architecture plus rapidement. Par exemple, quand plusieurs sous-classes utilisent la même classe, seule la relation de la super-classe y est représentée.
 
-Les deux versions contiennent exactement les mêmes classes, avec les mêmes attributs et les mêmes méthodes, et seules les relations changent. Chaque dossier garde l'organisation du rendu 1, avec un fichier par package (`model.puml`, `view.puml` et `controller.puml`) et un fichier global, `diagram.puml`, qui les inclut et contient `Main` ainsi que les relations entre les packages. Pour obtenir les images, il suffit d'ouvrir `uml/simplified/diagram.puml` ou `uml/complete/diagram.puml` avec PlantUML.
+Les deux versions contiennent exactement les mêmes classes, avec les mêmes attributs et les mêmes méthodes, et seules les relations changent. Chaque dossier garde l'organisation du rendu 1, avec un fichier par package (`model.puml`, `view.puml` et `controller.puml`) et un fichier global, `diagram.puml`, qui les inclut et contient `Main` ainsi que les relations entre les packages. Pour obtenir les images, il suffit d'ouvrir `uml/simplified/diagram.puml` ou `uml/complete/diagram.puml` avec PlantUML. Les diagrammes étant très larges, il vaut mieux les exporter en SVG, car en PNG PlantUML coupe par défaut les images au-delà de 4096 pixels.
 
 
 
 ### 3. Les choix de conception d'Alexis
 
-*(partie rédigée par Alexis)*
+Au rendu 1, le modèle permettait déjà de jouer une partie classique, mais il manquait les sauts par-dessus un pion, les stratégies de l'ordinateur et tout le mode Pacman. Le package `model` est maintenant terminé. En mode classique, il gère une grille de 9×9 ou de 11×11, deux ou quatre joueurs, la pose des murs avec la vérification qu'aucun joueur n'est enfermé, et les sauts par-dessus un pion, en ligne droite ou en diagonale. L'ordinateur dispose de deux stratégies, l'une aléatoire, `RandomBotStrategy`, l'autre qui suit le plus court chemin, `ShortestPathBotStrategy`, et qui pose des murs quand elle est en retard sur son adversaire. Le mode Pacman gère les six murs, posés de façon fixe, aléatoire ou manuelle sans jamais enfermer une pac-gomme, les déplacements de deux cases pour Pacman, ou de trois après une pac-gomme, la ligne de mire des fantômes, les trois vies de Pacman et l'élimination des fantômes.
+
+Pour gérer les deux modes, nous avons gardé une seule classe `Game`, qui sert de point d'entrée unique au modèle, et une seule classe `Player`, complétée par l'énumération `PlayerRole` (`CLASSIC`, `PACMAN` ou `GHOST`). Nous aurions pu créer des sous-classes pour chaque mode et chaque rôle, comme `ClassicGame`, `PacmanGame`, `PacmanPlayer` ou `GhostPlayer`. Mais elles se seraient ajoutées à la séparation qui existe déjà entre `HumanPlayer` et `BotPlayer`, et le nombre de classes aurait vite augmenté. La vue aurait aussi dû tester le type exact de chaque objet avec `instanceof` pour savoir quoi afficher, alors qu'avec un rôle, il lui suffit de le lire.
+
+Le parcours en largeur (BFS) n'est écrit qu'une seule fois, dans `Board`. La condition d'arrivée lui est donnée sous la forme d'un `Predicate`, une petite fonction qui dit si une case est une case d'arrivée. Le même algorithme sert ainsi à vérifier qu'un mur n'enferme aucun joueur, à guider l'ordinateur vers le plus court chemin, et à vérifier qu'aucune pac-gomme ni aucun fantôme n'est enfermé lors du placement des six murs du mode Pacman.
+
+La logique de l'ordinateur est sortie de `BotPlayer` grâce au patron Strategy, pour pouvoir changer de difficulté sans modifier le joueur. La stratégie du plus court chemin a demandé une précaution. Le BFS ne tient pas compte des pions, il ne connaît donc pas les sauts. L'ordinateur commence par demander ses coups autorisés à `getValidMovesForCurrentPlayer()`, qui gère déjà les sauts, puis choisit parmi eux celui qui laisse le chemin le plus court jusqu'à son objectif.
+
+En mode Pacman, un déplacement de plusieurs cases se fait pas à pas. Chaque clic avance le pion d'une seule case et diminue un compteur, `m_remainingSteps`, au lieu de gérer tout le trajet d'un coup. Quand Pacman mange une pac-gomme, le compteur repasse à trois et l'attribut `m_canEatGhosts` est activé, seulement pour ce tour.
+
+Ces choix gardent une séparation MVC stricte. Le modèle ne contient aucun code graphique, et il prévient la vue uniquement par l'interface `GameObserver`.
 
 
 
@@ -43,7 +53,7 @@ Les deux versions contiennent exactement les mêmes classes, avec les mêmes att
 
 > 25/11/2026 : Fiches des joueurs et pose des murs
 
-Le sujet demande d'afficher, pour chaque joueur, le nombre de murs qui lui restent et le nombre de déplacements qu'il a faits. J'ai donc réalisé le composant `PlayerInfoPanel`, prévu dès le rendu 1 dans le sous-package `components`. Chaque fiche affiche en haut le nom du joueur, sur un bandeau de la couleur de son pion, puis ses informations en dessous. L'écran de jeu crée une fiche par joueur et les place dans les coins, autour du plateau. La couleur est prise dans `Theme`, avec la même méthode `getPawnColor` que le plateau, donc une fiche et un pion ont toujours la même couleur.
+Le sujet demande d'afficher, pour chaque joueur, le nombre de murs qui lui restent et le nombre de déplacements qu'il a faits. J'ai donc réalisé le composant `PlayerInfoPanel`, prévu dès le rendu 1 dans le sous-package `components`. Chaque fiche affiche en haut le nom du joueur, puis ses informations en dessous. L'écran de jeu crée une fiche par joueur et les place dans les coins, autour du plateau. La couleur est prise dans `Theme`, avec la même méthode `getPawnColor` que le plateau, donc une fiche et un pion ont toujours la même couleur.
 
 Pour rappeler la couleur du pion à côté du nom, j'ai créé un petit composant séparé, `ColorDot`, qui dessine une pastille ronde dans sa méthode `paintComponent`. Comme c'est un composant Swing, il se place dans la fiche comme n'importe quel label, sans calcul de coordonnées. Il pourra aussi être réutilisé ailleurs sans réécrire le dessin.
 
@@ -139,6 +149,12 @@ Le 13/12, la même inspection a relevé plusieurs méthodes jamais appelées, co
 
 Nous avons profité de ce nettoyage pour corriger plusieurs petits défauts de conception. Les méthodes `notify…` de `Game` sont devenues privées, pour qu'aucune autre classe ne puisse envoyer une fausse notification. `getPlayers()` renvoie maintenant une liste en lecture seule, et `Game` demande au plateau de vider ses murs avec `clearWalls()` au lieu de vider lui-même sa liste. Le nombre de murs du mode Pacman, écrit à trois endroits, est devenu une seule constante, `PACMAN_WALL_COUNT`. Nous avons aussi ajouté `removeObserver`, pour que l'écran de placement arrête d'observer la partie une fois celle-ci lancée. La méthode `createButton`, copiée dans trois écrans, n'est plus écrite qu'une fois dans `BackgroundPanel`. Celles de l'accueil et de l'écran de fin sont restées à part, car leurs boutons sont trop différents.
 
+
+> 15/12/2026 : Vérification avant le rendu
+
+Avant de rendre le projet, nous avons vérifié l'ensemble du dépôt : l'installation depuis un dépôt neuf en suivant `INSTALL.md`, la cohérence entre l'UML et le code, et le contenu des rapports. Cette vérification a fait apparaître un vrai bug, rare mais bloquant. Si le joueur suivant ne pouvait ni déplacer son pion ni poser de mur, par exemple à quatre joueurs quand toutes les cases voisines de son pion sont occupées, ou en mode Pacman quand un fantôme est coincé, la partie restait bloquée sur lui. Nous l'avons découvert en simulant plusieurs centaines de parties jouées au hasard. `nextTurn()` passe maintenant au joueur suivant tant que le joueur courant ne peut rien faire, au plus une fois autour de la table, et le changement de tour n'est annoncé qu'une seule fois, avec le bon joueur précédent et le bon joueur courant.
+
+La vérification a aussi montré que la méthode `togglePacmanPlacementWall` ne faisait qu'ajouter un mur, alors que son nom laissait croire qu'elle pouvait aussi en retirer. Nous l'avons renommée `addPacmanPlacementWall`, et nous avons corrigé les commentaires qui en parlaient.
 
 
 

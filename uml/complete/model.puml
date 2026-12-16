@@ -64,13 +64,15 @@ package model {
         + playBotTurn()
         - checkVictory(player : Player) : Boolean
         - nextTurn()
+        - canCurrentPlayerPlay() : Boolean
+        - advanceToNextPlayer()
         + getMode() : GameMode
         + getPacmanLives() : Integer
         + getEatenPacGums() : Integer
         - initPacmanMode()
         + setupFixedPacmanWalls()
         + setupRandomPacmanWalls()
-        + togglePacmanPlacementWall(wall : Wall) : Boolean
+        + addPacmanPlacementWall(wall : Wall) : Boolean
         - isValidPacmanWallLayout() : Boolean
         + clearPacmanWalls()
         + getTimesPacmanEaten() : Integer

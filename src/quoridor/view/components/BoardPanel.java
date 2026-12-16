@@ -11,14 +11,13 @@ import quoridor.model.players.Player;
 import quoridor.view.Palette;
 import quoridor.view.Theme;
 
+import javax.swing.*;
+import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Objects;
-import javax.swing.*;
-import java.awt.*;
-
 
 /* The board: cells, walls, pawns, and the help for the current player */
 public class BoardPanel extends JPanel {
@@ -275,7 +274,6 @@ public class BoardPanel extends JPanel {
         g2.setColor(Theme.getCurrent().getFrame());
         g2.fillRoundRect(GOAL_AREA, GOAL_AREA, totalPixels - 2 * GOAL_AREA, totalPixels - 2 * GOAL_AREA, FRAME_ARC, FRAME_ARC);
     }
-
 
     /* Inner board: inside the frame, around the cells */
     private void drawBoard(Graphics2D g2) {
@@ -644,8 +642,6 @@ public class BoardPanel extends JPanel {
         g2.dispose();
         repaint();
     }
-
-
 
     /* Total size of the square panel, including grid, margins and goal area */
     private int getTotalPixels() {

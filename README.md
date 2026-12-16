@@ -2,4 +2,4 @@
 
 ## Teams 
 - Maxime Peignier
-- Alexis Danré
+- Alexis Danrée

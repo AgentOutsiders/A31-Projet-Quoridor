@@ -257,8 +257,10 @@ public class Game
 
         if (current.getRole() == PlayerRole.PACMAN)
         {
-            if (this.m_canEatGhosts) {
-                for (Player player : this.m_players) {
+            if (this.m_canEatGhosts)
+            {
+                for (Player player : this.m_players)
+                {
                     if (player.getRole() == PlayerRole.GHOST && !player.isEliminated() && player.getPosition().equals(target))
                     {
                         player.setEliminated(true);
@@ -407,6 +409,32 @@ public class Game
     private void nextTurn()
     {
         Player previous = this.getCurrentPlayer();
+        advanceToNextPlayer();
+
+        /* A player who cannot move or place a wall is skipped, at most once around the table */
+        int tries = 1;
+        while (!canCurrentPlayerPlay() && tries < this.m_players.size())
+        {
+            advanceToNextPlayer();
+            tries++;
+        }
+
+        notifyTurnChanged(previous, getCurrentPlayer());
+    }
+
+    /* True when the current player can move its pawn or place a wall */
+    private boolean canCurrentPlayerPlay()
+    {
+        if (!getValidMovesForCurrentPlayer().isEmpty())
+        {
+            return true;
+        }
+        return this.m_mode == GameMode.CLASSIC && getCurrentPlayer().getRemainingWalls() > 0;
+    }
+
+    /* Gives the turn to the next player, and prepares its steps in Pacman mode */
+    private void advanceToNextPlayer()
+    {
         this.m_currentPlayerIndex = (this.m_currentPlayerIndex + 1) % this.m_players.size();
 
         if (this.m_mode == GameMode.PACMAN)
@@ -437,7 +465,6 @@ public class Game
                 }
             }
         }
-        notifyTurnChanged(previous, getCurrentPlayer());
     }
 
     public GameMode getMode()
@@ -520,7 +547,7 @@ public class Game
         notifyBoardUpdated();
     }
 
-    public boolean togglePacmanPlacementWall(Wall wall)
+    public boolean addPacmanPlacementWall(Wall wall)
     {
         if (this.m_mode != GameMode.PACMAN || wall == null)
         {

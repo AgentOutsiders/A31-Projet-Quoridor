@@ -24,9 +24,10 @@ public abstract class Player
     /* Tells if the goal is a row or a column */
     private final GoalAxis m_goalAxis;
 
-    /* Number of walls at the start of the game */
     private final PlayerRole m_role;
     private boolean m_isEliminated;
+
+    /* Number of walls at the start of the game */
     private final int m_initialWalls;
 
     public Player(String name, Position startPos, int remainingWalls, int goalCoordinate, GoalAxis goalAxis)
@@ -55,7 +56,7 @@ public abstract class Player
         this.m_role = role;
         this.m_moveCount = 0;
         this.m_isEliminated = false;
-        m_initialWalls = 0;
+        this.m_initialWalls = 0;
     }
 
     public void resetPosition()

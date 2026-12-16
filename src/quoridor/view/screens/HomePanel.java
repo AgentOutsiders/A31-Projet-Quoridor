@@ -42,7 +42,7 @@ public class HomePanel extends BackgroundPanel {
         add(m_playButton, constraints);
 
         constraints.gridy = 2;
-        add(m_settingsButton,constraints);
+        add(m_settingsButton, constraints);
 
         constraints.gridy = 3;
         add(m_quitButton, constraints);

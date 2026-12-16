@@ -91,7 +91,6 @@ public class PlayerInfoPanel extends JPanel {
             infoContainer.add(m_numberOfMoves);
         }
 
-
         add(header, BorderLayout.NORTH);
         add(infoContainer, BorderLayout.CENTER);
 

@@ -21,7 +21,7 @@ public class GameController {
     /* True while the players place the walls in Pacman mode: the pawns cannot move */
     private boolean m_isPlacingWalls;
 
-    /* True when the player chose the manual placement: a click in a corridor adds or removes a wall */
+    /* True when the player chose the manual placement: a click in a corridor adds a wall */
     private boolean m_isManualPlacement;
 
     /* The window, to change the displayed page */
@@ -102,12 +102,12 @@ public class GameController {
         }
     }
 
-    /* Called when the player clicks on a corridor to place or remove a wall */
+    /* Called when the player clicks on a corridor to place a wall */
     public void onWallClicked(Wall wall) {
         /* On the placement page, only the manual placement can change the walls */
         if (m_isPlacingWalls) {
             if (m_isManualPlacement) {
-                m_game.togglePacmanPlacementWall(wall);
+                m_game.addPacmanPlacementWall(wall);
             }
             return;
         }
